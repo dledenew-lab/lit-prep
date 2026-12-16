@@ -42,7 +42,7 @@ nav::-webkit-scrollbar{display:none}
 nav button{flex:none;padding:.5rem .9rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:500 .92rem var(--sans);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 nav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 button{font-family:var(--sans)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 main{padding-top:.5rem}
 .q{font-family:var(--serif);font-size:1.3rem;line-height:1.45;margin:.5rem 0 1.25rem}
 .opts{display:grid;gap:.6rem}
@@ -79,7 +79,7 @@ button.o:disabled{cursor:default;color:var(--ink)}
 .tl small{color:var(--muted)}
 h3.sec{font-family:var(--serif);font-size:1.1rem;margin:1.6rem 0 .5rem}
 .form{display:grid;gap:.5rem}
-input,textarea{width:100%;padding:.75rem .85rem;font:1rem var(--sans);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px}
+input,textarea,select{width:100%;padding:.75rem .85rem;font:1rem var(--sans);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px}
 input::placeholder,textarea::placeholder{color:var(--muted)}
 .note{color:var(--muted);font-size:.85rem}
 #msg{min-height:1.4rem;margin:.2rem 0;font-weight:600}
@@ -219,7 +219,7 @@ function weak(){
 const parseLines=t=>t.split("\n").map(l=>l.trim()).filter(Boolean);
 const parseHeroes=t=>parseLines(t).map(l=>{const m=l.split(/\s[—–-]\s/);return {name:m[0].trim(),desc:m.slice(1).join(" — ").trim()}});
 
-const parseQA=t=>parseLines(t).map(l=>{const p=l.split("|").map(s=>s.trim()).filter(Boolean);return {q:p[0],a:p[1],wrong:p.slice(2)}}).filter(x=>x.q&&x.a);
+let draft=[];
 function add(msg=""){
   const mine=getCustom();
   out(`<h3 class="sec" style="margin-top:.5rem">Добавить книгу</h3>${msg}<p id="msg"></p>
@@ -229,7 +229,13 @@ function add(msg=""){
   <input id="f_genre" placeholder="Жанр"><input id="f_theme" placeholder="Тема и идея">
   <textarea id="f_heroes" rows="4" placeholder="Герои, по одному в строке: Имя — описание"></textarea>
   <textarea id="f_quotes" rows="3" placeholder="Цитаты, по одной в строке"></textarea>
-  <textarea id="f_qa" rows="5" placeholder="Свои вопросы, по одному в строке: Вопрос | Верный ответ | Неверный 1 | Неверный 2 | Неверный 3"></textarea>
+  <h3 class="sec">Вопросы</h3>
+  <select id="f_t"><option value="-1">К новой книге (поля выше)</option>${mine.map((w,i)=>`<option value="${i}">К книге «${e(w.title)}»</option>`).join("")}</select>
+  <input id="f_q" placeholder="Вопрос"><input id="f_a" placeholder="Верный ответ">
+  <input id="f_w1" placeholder="Неверный вариант 1"><input id="f_w2" placeholder="Неверный вариант 2"><input id="f_w3" placeholder="Неверный вариант 3">
+  <button class="ghost" id="f_addq">Добавить вопрос</button>
+  <p id="qmsg" class="note">Если неверных вариантов меньше трёх, остальные подставятся из других вопросов.</p>
+  <div id="qlist"></div>
   </div>
   <div class="row"><button class="primary" id="f_save">Сохранить</button></div>
   <h3 class="sec">Мои книги (${mine.length})</h3>`+
@@ -238,13 +244,28 @@ function add(msg=""){
   <p class="note">Книги хранятся только в этом браузере. Скопируйте текст ниже в заметки; чтобы восстановить, вставьте его сюда и нажмите «Загрузить».</p>
   <textarea id="f_bak" rows="4">${e(JSON.stringify(mine))}</textarea><div class="row"><button class="ghost" id="f_load">Загрузить</button></div>`);
   const say=t=>$("#msg").textContent=t, v=id=>$("#"+id).value.trim();
+  const qsay=t=>$("#qmsg").textContent=t, target=()=>+$("#f_t").value;
+  const qs=()=>target()<0?draft:(mine[target()].qa=mine[target()].qa||[]);
+  const paintQ=()=>{
+    $("#qlist").innerHTML=qs().map((x,i)=>`<div class="mine"><span>${e(x.q)} → ${e(x.a)}</span><button data-dq="${i}" aria-label="Удалить вопрос">✕</button></div>`).join("");
+    document.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{qs().splice(+b.dataset.dq,1);if(target()>=0){store.set("custom",mine);reload()}paintQ()});
+  };
+  $("#f_t").onchange=paintQ; paintQ();
+  $("#f_addq").onclick=()=>{
+    const q=v("f_q"), a=v("f_a"), wrong=["f_w1","f_w2","f_w3"].map(v).filter(Boolean);
+    if(!q||!a)return qsay("❌ Нужны вопрос и верный ответ");
+    qs().push({q,a,wrong});
+    if(target()>=0){store.set("custom",mine);reload()}
+    ["f_q","f_a","f_w1","f_w2","f_w3"].forEach(id=>$("#"+id).value="");
+    paintQ(); qsay(target()<0?"✅ Вопрос добавлен. Он сохранится вместе с книгой.":"✅ Вопрос сохранён"); $("#f_q").focus();
+  };
 
   $("#f_save").onclick=()=>{
     const title=v("f_title"), author=v("f_author");
     if(!title||!author)return say("❌ Нужны название и автор");
     if(W.some(w=>w.title.toLowerCase()===title.toLowerCase()))return say("❌ Такая книга уже есть");
     mine.push({title,author,year:parseInt(v("f_year"))||0,era:v("f_era"),genre:v("f_genre"),theme:v("f_theme"),
-               heroes:parseHeroes(v("f_heroes")),quotes:parseLines(v("f_quotes")),qa:parseQA(v("f_qa"))});
+               heroes:parseHeroes(v("f_heroes")),quotes:parseLines(v("f_quotes")),qa:draft.splice(0)});
     store.set("custom",mine);reload();add('<p class="fb ok">✅ Добавлено</p>');
   };
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
