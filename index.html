@@ -95,7 +95,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 <nav id="nav">
  <button data-m="cards">Карточки</button><button data-m="quiz">Авторы</button>
  <button data-m="quotes">Цитаты</button><button data-m="heroes">Герои</button>
- <button data-m="weak">Слабые места</button><button data-m="summary">Сводка</button><button data-m="timeline">Таймлайн</button>
+ <button data-m="own">Свои вопросы</button><button data-m="weak">Слабые места</button><button data-m="summary">Сводка</button><button data-m="timeline">Таймлайн</button>
  <button data-m="add">＋ Книга</button>
 </nav>
 <main id="app"></main>
@@ -134,8 +134,8 @@ const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 const store={
-  get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},
-  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+  get:(k,d)=>{try{const v=localStorage.getItem("lit:"+k);return v==null?d:JSON.parse(v)}catch{return d}},
+  set:(k,v)=>{try{localStorage.setItem("lit:"+k,JSON.stringify(v))}catch{}}
 };
 const getCustom=()=>store.get("custom",[]);
 let W=[]; const reload=()=>{W=[...BASE,...getCustom()]}; reload();
@@ -197,11 +197,19 @@ function timeline(){
   out('<ol class="tl">'+[...W].sort((a,b)=>(a.year||9999)-(b.year||9999)).map(w=>`<li><span class="y">${w.year||"—"}</span>${e(w.author)}, «${e(w.title)}» <small>${e(w.era)}</small></li>`).join("")+"</ol>");
 }
 
+function own(){again=own;
+  const all=W.flatMap(w=>(w.qa||[]).map(x=>({...x,title:w.title})));
+  if(!all.length)return out('<p class="empty">Пока нет своих вопросов. Добавьте их к книге во вкладке «＋ Книга».</p>');
+  const x=pick(all,y=>"c:"+y.q);
+  const pool=x.wrong.length>=3?x.wrong:[...x.wrong,...all.map(y=>y.a)];
+  ask(`«${x.title}». ${x.q}`,x.a,pool,"c:"+x.q);
+}
 function weak(){
   const m=store.get("miss",{}), items=[];
   W.forEach(w=>{
     items.push(["a:"+w.title,`Автор «${w.title}»`]);
     w.quotes.forEach(t=>items.push(["q:"+t,`Цитата «${t}» → ${w.title}`]));
+    (w.qa||[]).forEach(x=>items.push(["c:"+x.q,`Вопрос: ${x.q} («${w.title}»)`]));
     w.heroes.forEach(h=>items.push(["h:"+h.name,`Герой: ${h.name} («${w.title}»)`]));
   });
   const bad=items.filter(i=>m[i[0]]).sort((a,b)=>m[b[0]]-m[a[0]]);
@@ -211,6 +219,7 @@ function weak(){
 const parseLines=t=>t.split("\n").map(l=>l.trim()).filter(Boolean);
 const parseHeroes=t=>parseLines(t).map(l=>{const m=l.split(/\s[—–-]\s/);return {name:m[0].trim(),desc:m.slice(1).join(" — ").trim()}});
 
+const parseQA=t=>parseLines(t).map(l=>{const p=l.split("|").map(s=>s.trim()).filter(Boolean);return {q:p[0],a:p[1],wrong:p.slice(2)}}).filter(x=>x.q&&x.a);
 function add(msg=""){
   const mine=getCustom();
   out(`<h3 class="sec" style="margin-top:.5rem">Добавить книгу</h3>${msg}<p id="msg"></p>
@@ -220,10 +229,11 @@ function add(msg=""){
   <input id="f_genre" placeholder="Жанр"><input id="f_theme" placeholder="Тема и идея">
   <textarea id="f_heroes" rows="4" placeholder="Герои, по одному в строке: Имя — описание"></textarea>
   <textarea id="f_quotes" rows="3" placeholder="Цитаты, по одной в строке"></textarea>
+  <textarea id="f_qa" rows="5" placeholder="Свои вопросы, по одному в строке: Вопрос | Верный ответ | Неверный 1 | Неверный 2 | Неверный 3"></textarea>
   </div>
   <div class="row"><button class="primary" id="f_save">Сохранить</button></div>
   <h3 class="sec">Мои книги (${mine.length})</h3>`+
-  mine.map((w,i)=>`<div class="mine"><span>${e(w.title)} — ${e(w.author)}</span><button data-del="${i}" aria-label="Удалить">✕</button></div>`).join("")+
+  mine.map((w,i)=>`<div class="mine"><span>${e(w.title)} — ${e(w.author)}${(w.qa||[]).length?` · вопросов: ${w.qa.length}`:""}</span><button data-del="${i}" aria-label="Удалить">✕</button></div>`).join("")+
   `<h3 class="sec">Резервная копия</h3>
   <p class="note">Книги хранятся только в этом браузере. Скопируйте текст ниже в заметки; чтобы восстановить, вставьте его сюда и нажмите «Загрузить».</p>
   <textarea id="f_bak" rows="4">${e(JSON.stringify(mine))}</textarea><div class="row"><button class="ghost" id="f_load">Загрузить</button></div>`);
@@ -234,7 +244,7 @@ function add(msg=""){
     if(!title||!author)return say("❌ Нужны название и автор");
     if(W.some(w=>w.title.toLowerCase()===title.toLowerCase()))return say("❌ Такая книга уже есть");
     mine.push({title,author,year:parseInt(v("f_year"))||0,era:v("f_era"),genre:v("f_genre"),theme:v("f_theme"),
-               heroes:parseHeroes(v("f_heroes")),quotes:parseLines(v("f_quotes"))});
+               heroes:parseHeroes(v("f_heroes")),quotes:parseLines(v("f_quotes")),qa:parseQA(v("f_qa"))});
     store.set("custom",mine);reload();add('<p class="fb ok">✅ Добавлено</p>');
   };
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
@@ -243,13 +253,13 @@ function add(msg=""){
   $("#f_load").onclick=()=>{
     try{
       const d=JSON.parse($("#f_bak").value); if(!Array.isArray(d))throw 0;
-      store.set("custom",d.filter(w=>w&&w.title&&w.author).map(w=>({era:"",genre:"",theme:"",year:0,...w,heroes:w.heroes||[],quotes:w.quotes||[]})));
+      store.set("custom",d.filter(w=>w&&w.title&&w.author).map(w=>({era:"",genre:"",theme:"",year:0,...w,heroes:w.heroes||[],quotes:w.quotes||[],qa:w.qa||[]})));
       reload();add('<p class="fb ok">✅ Загружено</p>');
     }catch{say("❌ Неверный формат копии")}
   };
 }
 
-const MODES={cards,quiz,quotes,heroes,weak,summary,timeline,add};
+const MODES={cards,quiz,quotes,heroes,own,weak,summary,timeline,add};
 function go(m){
   document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.m===m));
   MODES[m]();
