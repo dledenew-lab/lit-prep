@@ -880,4 +880,350 @@ function variants() {
       );
       return { num: idx + 1, q: item.q, choices };
     });
-    const matchSet = MATCH
+    const matchSet = MATCH_SETS[(curSeed - 1) % MATCH_SETS.length];
+    const rightPool = seededShuffle(matchSet.pairs.map(p => p[1]), rng);
+    const stmts = seededShuffle(STATEMENTS_BANK, rng).slice(0, 4);
+    const essay = ESSAY_BANK[(curSeed - 1) % ESSAY_BANK.length];
+    variantData = { seed: curSeed, partA, matchSet, rightPool, stmts, essay };
+    render();
+  };
+
+  const render = () => {
+    const v = variantData;
+    h.innerHTML = `
+      <div class="card">
+        <h3>Генератор вариантов (критерии: 30–33 — «5», 26–29 — «4», 23–25 — «3», 0–22 — «2»)</h3>
+        <div class="row" style="align-items:center">
+          <input type="number" id="v_seed" min="1" max="999999" value="${v.seed}" style="max-width:120px" aria-label="Номер варианта">
+          <button type="button" class="primary" id="v_make">Сформировать</button>
+          <button type="button" class="ghost" id="v_rand">Случайный</button>
+          <button type="button" class="ghost" id="v_check">Проверить</button>
+        </div>
+        <div id="v_res" class="fb"></div>
+      </div>
+
+      <div class="card">
+        <h3>Вариант №${v.seed} · Часть А</h3>
+        ${v.partA.map((item, idx) => `
+          <div style="margin-bottom:1rem">
+            <p class="q" style="font-size:1.05rem;margin-bottom:0.5rem">А${item.num}. ${esc(item.q)}</p>
+            <div class="opts">
+              ${item.choices.map((c, j) => `
+                <label class="var-opt" data-a="${idx}" data-c="${j}">
+                  <input type="radio" name="va_${idx}" value="${j}">
+                  <span>${esc(c.text)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card">
+        <h3>Часть В</h3>
+        <p class="q" style="font-size:1.05rem;margin-bottom:0.5rem">В1. ${esc(v.matchSet.title)}</p>
+        ${v.matchSet.pairs.map(([left], idx) => `
+          <div class="match-row">
+            <span>${esc(left)}</span>
+            <select class="vm_sel" data-m="${idx}">
+              <option value="">— выберите —</option>
+              ${v.rightPool.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}
+            </select>
+          </div>
+        `).join('')}
+
+        <p class="q" style="font-size:1.05rem;margin:1rem 0 0.5rem">В2. Выберите верные утверждения</p>
+        <div class="opts">
+          ${v.stmts.map((s, idx) => `
+            <label class="var-opt" data-s="${idx}">
+              <input type="checkbox" class="vs_cb" data-s="${idx}">
+              <span>${esc(s.text)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Часть С (развёрнутый ответ)</h3>
+        <p class="q" style="font-size:1.05rem;margin-bottom:0.5rem">С1. ${esc(v.essay.q)}</p>
+        <textarea id="vs_txt" placeholder="Напишите развёрнутый ответ..."></textarea>
+        <div class="hint">Подсказка: ${esc(v.essay.hint)}</div>
+        <div class="match-row" style="margin-top:0.75rem">
+          <label for="vs_pts">Баллы за Часть С (0–4):</label>
+          <select id="vs_pts">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+          </select>
+        </div>
+      </div>
+    `;
+
+    $('#v_make').onclick = () => generate($('#v_seed').value);
+    $('#v_rand').onclick = () => generate(Math.floor(Math.random() * 999) + 1);
+    $('#v_check').onclick = () => {
+      let aPts = 0;
+      v.partA.forEach((item, idx) => {
+        const checked = document.querySelector(`input[name="va_${idx}"]:checked`);
+        const picked = checked ? Number(checked.value) : -1;
+        document.querySelectorAll(`.var-opt[data-a="${idx}"]`).forEach((lbl, j) => {
+          lbl.classList.remove('ok', 'bad');
+          if (item.choices[j].ok) lbl.classList.add('ok');
+          else if (j === picked) lbl.classList.add('bad');
+        });
+        if (picked >= 0 && item.choices[picked].ok) aPts += 1;
+      });
+
+      let mPts = 0;
+      v.matchSet.pairs.forEach(([, expected], idx) => {
+        const sel = document.querySelector(`.vm_sel[data-m="${idx}"]`);
+        if (sel && sel.value === expected) mPts += 1;
+      });
+
+      let sRight = 0;
+      let sWrong = 0;
+      v.stmts.forEach((st, idx) => {
+        const cb = document.querySelector(`.vs_cb[data-s="${idx}"]`);
+        const lbl = document.querySelector(`.var-opt[data-s="${idx}"]`);
+        lbl.classList.remove('ok', 'bad');
+        if (st.valid) lbl.classList.add('ok');
+        if (cb && cb.checked) {
+          if (st.valid) sRight += 1;
+          else sWrong += 1;
+        }
+      });
+      const sPts = Math.max(0, Math.min(3, sRight - sWrong));
+      const cPts = Number($('#vs_pts')?.value || 0);
+      const total = aPts + mPts + sPts + cPts;
+      const maxPts = v.partA.length + v.matchSet.pairs.length + 3 + 4;
+      const grade = gradeFromScore(total);
+
+      $('#v_res').className = 'fb ok';
+      $('#v_res').innerHTML = `
+        <div>Вариант №${v.seed}: ${total} / ${maxPts} баллов · Оценка «${grade}»</div>
+        <small>Часть А: ${aPts}/${v.partA.length} · Соотнесение: ${mPts}/${v.matchSet.pairs.length} · Утверждения: ${sPts}/3 · Часть С: ${cPts}/4</small>
+      `;
+    };
+  };
+
+  generate(curSeed);
+}
+
+function weak() {
+  const miss = store.get('miss', {});
+  const entries = Object.entries(miss).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) {
+    h.innerHTML = `
+      <div class="card center">
+        <div class="t">Слабых мест пока нет</div>
+        <p class="hint">Ошибки в тестах появятся здесь автоматически.</p>
+        <button type="button" class="primary" id="toCards">К карточкам</button>
+      </div>
+    `;
+    $('#toCards').onclick = () => go('cards');
+    return;
+  }
+
+  h.innerHTML = `
+    <div class="card">
+      <h3>Слабые места</h3>
+      <ul class="list">
+        ${entries.map(([k, cnt]) => `
+          <li>
+            <span><strong>${esc(k)}</strong> <small>(ошибок: ${cnt})</small></span>
+            <button type="button" class="del weak-del" data-k="${esc(k)}" aria-label="Удалить">×</button>
+          </li>
+        `).join('')}
+      </ul>
+      <div class="row">
+        <button type="button" class="ghost" id="weak_clear">Очистить всё</button>
+        <button type="button" class="primary" id="weak_cards">К карточкам</button>
+      </div>
+    </div>
+  `;
+
+  h.querySelectorAll('.weak-del').forEach(btn => {
+    btn.onclick = () => {
+      const m = store.get('miss', {});
+      delete m[btn.dataset.k];
+      store.set('miss', m);
+      weak();
+    };
+  });
+  $('#weak_clear').onclick = () => { store.set('miss', {}); weak(); };
+  $('#weak_cards').onclick = () => go('cards');
+}
+
+function summary() {
+  h.innerHTML = allBooks().map(b => `
+    <div class="book">
+      <h3>${esc(b.title)}</h3>
+      <div><strong>${esc(b.author)}</strong>${b.year ? ` · ${esc(b.year)}` : ''}</div>
+      ${b.theme ? `<p class="hint" style="margin-top:0.35rem">${esc(b.theme)}</p>` : ''}
+      ${(b.heroes || []).length ? `
+        <ul>
+          ${b.heroes.map(hr => `<li><strong>${esc(hr.name)}</strong> — <small>${esc(hr.desc)}</small></li>`).join('')}
+        </ul>
+      ` : ''}
+    </div>
+  `).join('');
+}
+
+function timeline() {
+  const dated = allBooks().filter(b => typeof b.year === 'number').sort((a, b) => a.year - b.year);
+  h.innerHTML = `
+    <div class="card">
+      <h3>Хронология произведений</h3>
+      <ul class="tl">
+        ${dated.map(b => `<li><span>${esc(b.year)}</span><div><strong>${esc(b.title)}</strong> — ${esc(b.author)}</div></li>`).join('')}
+      </ul>
+    </div>
+  `;
+}
+
+function add() {
+  const custom = storeCustom();
+  h.innerHTML = `
+    <div class="card">
+      <h3>Добавить книгу</h3>
+      <div class="form">
+        <input id="f_title" placeholder="Название">
+        <input id="f_author" placeholder="Автор">
+        <input id="f_year" type="number" placeholder="Год">
+        <input id="f_era" placeholder="Эпоха / направление">
+        <input id="f_genre" placeholder="Жанр">
+        <input id="f_theme" placeholder="Тема и идея">
+        <textarea id="f_heroes" placeholder="Герои, по одному в строке: Имя — описание"></textarea>
+        <textarea id="f_quotes" placeholder="Цитаты, по одной в строке"></textarea>
+        <button type="button" class="primary" id="f_save">Сохранить книгу</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Добавить вопрос</h3>
+      <div class="form">
+        <select id="f_book">
+          <option value="">Общий вопрос</option>
+          ${allBooks().map(b => `<option value="${esc(b.title)}">${esc(b.title)}</option>`).join('')}
+        </select>
+        <input id="f_q" placeholder="Вопрос">
+        <input id="f_a0" placeholder="Правильный ответ">
+        <input id="f_w1" placeholder="Неверный вариант 1">
+        <input id="f_w2" placeholder="Неверный вариант 2">
+        <input id="f_w3" placeholder="Неверный вариант 3">
+        <button type="button" class="ghost" id="f_addq">Добавить вопрос</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Пользовательские книги (${custom.books.length})</h3>
+      <ul class="list">
+        ${custom.books.map((b, i) => `
+          <li>
+            <span><strong>${esc(b.title)}</strong> — ${esc(b.author)}</span>
+            <button type="button" class="del del-b" data-i="${i}" aria-label="Удалить книгу">×</button>
+          </li>
+        `).join('') || '<li><small>Пока нет добавленных книг</small></li>'}
+      </ul>
+
+      <h3 style="margin-top:1rem">Пользовательские вопросы (${custom.qa.length})</h3>
+      <ul class="list">
+        ${custom.qa.map((item, i) => `
+          <li>
+            <span>${esc(item.q)}</span>
+            <button type="button" class="del del-q" data-i="${i}" aria-label="Удалить вопрос">×</button>
+          </li>
+        `).join('') || '<li><small>Пока нет добавленных вопросов</small></li>'}
+      </ul>
+    </div>
+  `;
+
+  $('#f_save').onclick = () => {
+    const title = $('#f_title').value.trim();
+    const author = $('#f_author').value.trim();
+    if (!title || !author) {
+      alert('Укажите название и автора');
+      return;
+    }
+    const cur = storeCustom();
+    const heroes = $('#f_heroes').value.split('\n').map(s => s.trim()).filter(Boolean).map(line => {
+      const [name, ...rest] = line.split('—');
+      return H((name || line).trim(), rest.join('—').trim());
+    });
+    const quotes = $('#f_quotes').value.split('\n').map(s => s.trim()).filter(Boolean);
+    cur.books.push({
+      title,
+      author,
+      year: Number($('#f_year').value) || '',
+      era: $('#f_era').value.trim(),
+      genre: $('#f_genre').value.trim(),
+      theme: $('#f_theme').value.trim(),
+      heroes,
+      quotes,
+      qa: []
+    });
+    store.set('custom', cur);
+    reload();
+  };
+
+  $('#f_addq').onclick = () => {
+    const qText = $('#f_q').value.trim();
+    const a0 = $('#f_a0').value.trim();
+    const wrongs = [$('#f_w1').value.trim(), $('#f_w2').value.trim(), $('#f_w3').value.trim()].filter(Boolean);
+    if (!qText || !a0 || !wrongs.length) {
+      alert('Нужны вопрос, правильный ответ и хотя бы один неверный вариант');
+      return;
+    }
+    const cur = storeCustom();
+    cur.qa.push({ book: $('#f_book').value, q: qText, a: [a0, ...wrongs] });
+    store.set('custom', cur);
+    reload();
+  };
+
+  h.querySelectorAll('.del-b').forEach(btn => {
+    btn.onclick = () => {
+      const cur = storeCustom();
+      cur.books.splice(Number(btn.dataset.i), 1);
+      store.set('custom', cur);
+      reload();
+    };
+  });
+
+  h.querySelectorAll('.del-q').forEach(btn => {
+    btn.onclick = () => {
+      const cur = storeCustom();
+      cur.qa.splice(Number(btn.dataset.i), 1);
+      store.set('custom', cur);
+      reload();
+    };
+  });
+}
+
+const VIEWS = { cards, quiz, quotes, heroes, exam, variants, weak, summary, timeline, add };
+
+function go(tab) {
+  const name = VIEWS[tab] ? tab : 'cards';
+  document.querySelectorAll('nav button').forEach(b => {
+    b.setAttribute('aria-current', b.dataset.tab === name ? 'true' : 'false');
+  });
+  if (location.hash !== '#' + name) {
+    history.replaceState(null, '', '#' + name);
+  }
+  VIEWS[name]();
+}
+
+document.querySelectorAll('nav button').forEach(b => {
+  b.onclick = () => go(b.dataset.tab);
+});
+
+window.addEventListener('hashchange', () => {
+  go(location.hash.replace(/^#/, ''));
+});
+
+pointsScore();
+go(location.hash.replace(/^#/, '') || 'cards');
+</script>
+</body>
+</html>
