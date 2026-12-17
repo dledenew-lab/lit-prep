@@ -1,333 +1,883 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Литература: тренажёр</title>
-<meta name="claude:search" content="Тренажёр по русской литературе: карточки с книгами, тесты на авторов, цитаты и героев, сводка и таймлайн. Можно добавлять свои книги. Похож на приложение для заучивания и подготовки к экзамену.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
-<style>
-:root{
-  --bg:#f2f3f8;--surface:#ffffff;--ink:#1c2133;--muted:#667089;--line:#dde0ec;
-  --accent:#3f4ea6;--accent-ink:#ffffff;--accent-soft:#e6e9fa;
-  --ok:#2c7a58;--ok-soft:#dff2e8;--bad:#b23a4b;--bad-soft:#f9e1e5;
-  --serif:"Literata",Georgia,"Times New Roman",serif;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --bg:#12141d;--surface:#1b1f2d;--ink:#e8eaf4;--muted:#99a1ba;--line:#2c3144;
-    --accent:#8e9cff;--accent-ink:#12141d;--accent-soft:#262c4d;
-    --ok:#6fd1a0;--ok-soft:#1b3a2e;--bad:#ff8c9b;--bad-soft:#44222a;
-  }
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#12141d;--surface:#1b1f2d;--ink:#e8eaf4;--muted:#99a1ba;--line:#2c3144;
-  --accent:#8e9cff;--accent-ink:#12141d;--accent-soft:#262c4d;
-  --ok:#6fd1a0;--ok-soft:#1b3a2e;--bad:#ff8c9b;--bad-soft:#44222a;
-}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-text-size-adjust:100%}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-.wrap{max-width:600px;margin:0 auto;padding:0 1rem 3rem}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:1.25rem 0 .5rem}
-h1{font-family:var(--serif);font-size:1.5rem;font-weight:600;margin:0;letter-spacing:-.01em}
-#score{font-size:.85rem;color:var(--muted);white-space:nowrap}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:.4rem;overflow-x:auto;padding:.5rem 0 .75rem;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:none;padding:.5rem .9rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:500 .92rem var(--sans);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-nav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-button{font-family:var(--sans)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-main{padding-top:.5rem}
-.q{font-family:var(--serif);font-size:1.3rem;line-height:1.45;margin:.5rem 0 1.25rem}
-.opts{display:grid;gap:.6rem}
-button.o{display:block;width:100%;text-align:left;padding:.9rem 1rem;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1rem;cursor:pointer;transition:border-color .15s,background .15s}
-button.o:not(:disabled):active{border-color:var(--accent)}
-button.o.ok{border-color:var(--ok);background:var(--ok-soft)}
-button.o.bad{border-color:var(--bad);background:var(--bad-soft)}
-button.o:disabled{cursor:default;color:var(--ink)}
-.fb{margin:1.25rem 0 .75rem;font-weight:600}
-.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
-.fb small{display:block;font-weight:400;color:var(--muted)}
-.primary,.ghost{padding:.8rem 1.3rem;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;border:1.5px solid var(--accent)}
-.primary{background:var(--accent);color:var(--accent-ink)}
-.ghost{background:transparent;color:var(--accent)}
-.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:2.5rem 1.5rem;text-align:center;box-shadow:0 8px 24px -14px rgba(30,40,90,.35)}
-.card .t{font-family:var(--serif);font-size:1.7rem;font-weight:600;line-height:1.3}
-.card .hint{margin-top:1rem;color:var(--muted);font-size:.9rem}
-.card .au{font-family:var(--serif);font-size:1.4rem;font-weight:600}
-.card .yr{color:var(--muted);margin:.15rem 0 1rem}
-.chips{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
-.chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:.2rem .7rem;font-size:.85rem}
-.card .th{font-family:var(--serif);font-style:italic;color:var(--muted)}
-.prog{color:var(--muted);font-size:.85rem;margin-bottom:.6rem}
-.book{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:.9rem}
-.book h3{font-family:var(--serif);font-size:1.15rem;margin:0}
-.book small{color:var(--muted)}
-.book ul{margin:.7rem 0 0;padding-left:1.1rem}
-.book li{margin:.35rem 0}
-.tl{list-style:none;margin:.5rem 0;padding:0 0 0 1.4rem;border-left:2px solid var(--line)}
-.tl li{position:relative;padding:0 0 1.2rem .4rem}
-.tl li::before{content:"";position:absolute;left:calc(-1.4rem - 6px);top:.4rem;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--bg)}
-.tl .y{display:block;font-family:var(--serif);font-weight:600;color:var(--accent)}
-.tl small{color:var(--muted)}
-h3.sec{font-family:var(--serif);font-size:1.1rem;margin:1.6rem 0 .5rem}
-.form{display:grid;gap:.5rem}
-input,textarea,select{width:100%;padding:.75rem .85rem;font:1rem var(--sans);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px}
-input::placeholder,textarea::placeholder{color:var(--muted)}
-.note{color:var(--muted);font-size:.85rem}
-#msg{min-height:1.4rem;margin:.2rem 0;font-weight:600}
-.mine{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.6rem .9rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:.4rem}
-.mine button{border:none;background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:.35rem .6rem;cursor:pointer}
-.empty{text-align:center;color:var(--muted);padding:2.5rem 1rem}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Литература: тренажёр и генератор вариантов</title>
+  <meta name="description" content="Тренажёр по русской литературе: карточки книг, тесты, цитаты, герои, хронология, свои материалы и генератор вариантов.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+  <style>
+    :root {
+      --bg: #f2f3f8;
+      --surface: #ffffff;
+      --ink: #1c2133;
+      --muted: #667089;
+      --line: #dde0ec;
+      --accent: #3f4ea6;
+      --accent-ink: #ffffff;
+      --accent-soft: #e6e9fa;
+      --ok: #2c7a58;
+      --ok-soft: #dff2e8;
+      --bad: #b23a4b;
+      --bad-soft: #f9e1e5;
+      --serif: "Literata", Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #12141d;
+        --surface: #1b1f2d;
+        --ink: #e8eaf4;
+        --muted: #99a1ba;
+        --line: #2c3144;
+        --accent: #8e9cff;
+        --accent-ink: #12141d;
+        --accent-soft: #262c4d;
+        --ok: #6fd1a0;
+        --ok-soft: #1b3a2e;
+        --bad: #ff8c9b;
+        --bad-soft: #44222a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #12141d;
+      --surface: #1b1f2d;
+      --ink: #e8eaf4;
+      --muted: #99a1ba;
+      --line: #2c3144;
+      --accent: #8e9cff;
+      --accent-ink: #12141d;
+      --accent-soft: #262c4d;
+      --ok: #6fd1a0;
+      --ok-soft: #1b3a2e;
+      --bad: #ff8c9b;
+      --bad-soft: #44222a;
+    }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 0 1rem 3rem; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 0 0.5rem;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    #score { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+    nav {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 5;
+      background: var(--bg);
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding: 0.5rem 0;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    nav button {
+      flex: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+    nav button[aria-current="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    main { padding-top: 0.5rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .card.center { text-align: center; padding: 2.2rem 1.5rem; }
+    .card .t {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .card .au {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 0.35rem;
+    }
+    .card .yr { color: var(--muted); margin: 0.25rem 0 0.9rem; }
+    .card .th {
+      font-family: var(--serif);
+      font-style: italic;
+      color: var(--muted);
+      margin-top: 0.75rem;
+    }
+    .hint { margin-top: 0.9rem; color: var(--muted); font-size: 0.9rem; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: center;
+      margin-bottom: 0.9rem;
+    }
+    .chip {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 0.22rem 0.7rem;
+      font-size: 0.85rem;
+    }
+    .prog { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.6rem; }
+    .q {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      line-height: 1.45;
+      margin: 0.5rem 0 1.15rem;
+    }
+    .opts { display: grid; gap: 0.6rem; }
+    button.o {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+    button.o:not(:disabled):active { border-color: var(--accent); }
+    button.o.ok { border-color: var(--ok); background: var(--ok-soft); }
+    button.o.bad { border-color: var(--bad); background: var(--bad-soft); }
+    button.o:disabled { cursor: default; }
+    .fb { margin-top: 1.1rem; font-weight: 600; }
+    .fb.ok { color: var(--ok); }
+    .fb.bad { color: var(--bad); }
+    .fb small { display: block; font-weight: 400; color: var(--muted); margin-top: 0.25rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+    .primary, .ghost {
+      padding: 0.75rem 1.2rem;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary {
+      background: var(--accent);
+      border: 1.5px solid var(--accent);
+      color: var(--accent-ink);
+    }
+    .ghost {
+      background: transparent;
+      border: 1.5px solid var(--line);
+      color: var(--accent);
+    }
+    .book {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 0.9rem;
+    }
+    .book h3 { font-family: var(--serif); font-size: 1.15rem; margin: 0 0 0.4rem; }
+    .book ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+    .book li { margin: 0.3rem 0; }
+    .book li small { color: var(--muted); }
+    .tl { list-style: none; padding: 0; margin: 0; }
+    .tl li {
+      display: flex;
+      gap: 0.8rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .tl span { color: var(--accent); font-weight: 600; min-width: 5.5rem; }
+    .form { display: grid; gap: 0.65rem; }
+    input, textarea, select {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+    }
+    textarea { resize: vertical; min-height: 5rem; }
+    .list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+    .list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .del {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0.2rem 0.5rem;
+    }
+    .del:hover { color: var(--bad); }
+    .var-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .var-opt input { width: auto; margin-top: 0.2rem; }
+    .var-opt.ok { border-color: var(--ok); background: var(--ok-soft); }
+    .var-opt.bad { border-color: var(--bad); background: var(--bad-soft); }
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr minmax(180px, 240px);
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.55rem;
+    }
+    @media (max-width: 560px) {
+      .match-row { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Литература</h1><span id="score"></span></header>
-<nav id="nav">
- <button data-m="cards">Карточки</button><button data-m="quiz">Авторы</button>
- <button data-m="quotes">Цитаты</button><button data-m="heroes">Герои</button>
- <button data-m="exam">Зачёт</button><button data-m="own">Свои вопросы</button><button data-m="weak">Слабые места</button><button data-m="summary">Сводка</button><button data-m="timeline">Таймлайн</button>
- <button data-m="add">＋ Книга</button>
-</nav>
-<main id="app"></main>
+  <header>
+    <h1>Литература</h1>
+    <span id="score">Счёт: 0/0</span>
+  </header>
+  <nav aria-label="Разделы">
+    <button type="button" data-tab="cards">Карточки</button>
+    <button type="button" data-tab="quiz">Авторы</button>
+    <button type="button" data-tab="quotes">Цитаты</button>
+    <button type="button" data-tab="heroes">Герои</button>
+    <button type="button" data-tab="exam">Экзамен</button>
+    <button type="button" data-tab="variants">Варианты</button>
+    <button type="button" data-tab="weak">Слабые места</button>
+    <button type="button" data-tab="summary">Сводка</button>
+    <button type="button" data-tab="timeline">Хронология</button>
+    <button type="button" data-tab="add">+ Книга</button>
+  </nav>
+  <main id="h"></main>
 </div>
+
 <script>
-const Q=(q,a,...w)=>({q,a,wrong:w}),H=(name,desc)=>({name,desc});
-const BASE=[
- {title:'Silentium! и другие стихотворения',author:'Ф. И. Тютчев',year:1854,era:'Романтизм',genre:'философская лирика',theme:'природа, судьба, Россия, любовь как «поединок роковой»',heroes:[],quotes:['Умом Россию не понять, аршином общим не измерить','Мысль изречённая есть ложь','Нам не дано предугадать, как слово наше отзовётся'],qa:[Q('Любовно-трагедийный цикл в лирике Тютчева называется','Денисьевский','Панаевский','Никитинский','Воронцовский'),Q('Какой характер носит лирика Тютчева?','Философский','Медитативный','Суггестивный','Объективный'),Q('Какая мысль лежит в основе стихотворения «Silentium!»?','Чувства невозможно выразить словами','Призыв к борьбе с самодержавием','Восхищение красотой весны','Тоска по родному дому')]},
- {title:'«Шёпот, робкое дыханье…» и другие стихотворения',author:'А. А. Фет',year:1856,era:'Чистое искусство',genre:'пейзажная и любовная лирика',theme:'красота природы и любви, мимолётное мгновение',heroes:[],quotes:['Шёпот, робкое дыханье, трели соловья','Одним толчком согнать ладью живую'],qa:[Q('К какому направлению относят поэзию Фета?','Чистое искусство','Критический реализм','Футуризм','Социальная сатира'),Q('Что необычно в стихотворении «Шёпот, робкое дыханье…»?','В нём нет ни одного глагола','Оно написано прозой','Оно состоит из одной строки','Оно написано без рифмы'),Q('О чём прежде всего лирика Фета?','О красоте природы и мимолётном чувстве','О гражданском долге поэта','Об обличении чиновников','Об исторических событиях')]},
- {title:'«Тройка», «Элегия» и другие стихотворения',author:'Н. А. Некрасов',year:1856,era:'Реализм',genre:'гражданская лирика',theme:'народная доля и долг поэта-гражданина',heroes:[],quotes:['Поэтом можешь ты не быть, но гражданином быть обязан'],qa:[Q('Какой цикл любовной лирики Некрасова связан с именем Авдотьи Панаевой?','Панаевский','Денисьевский','Никитинский','Воронцовский'),Q('Какое стихотворение Некрасова построено как спор поэта и собеседника о назначении поэзии?','«Поэт и Гражданин»','«Тройка»','«Элегия»','«Вчерашний день, часу в шестом…»')]},
- {title:'Кому на Руси жить хорошо',author:'Н. А. Некрасов',year:1866,era:'Реализм',genre:'поэма-эпопея',theme:'поиск счастливого человека и народная доля',heroes:[H('Матрёна Тимофеевна Корчагина','Крестьянка, которую называют «губернаторшей»; рассказывает мужикам о своей тяжёлой женской доле'),H('Гриша Добросклонов','Сын дьячка и семинарист, мечтающий о счастье всего народа'),H('Савелий','Старый богатырь святорусский, переживший каторгу'),H('Ермил Гирин','Честный староста, которому доверяли всем миром')],quotes:[],qa:[Q('Кого искали герои поэмы «Кому на Руси жить хорошо»?','Счастливого','Богатого','Птичку-пеночку','Учёного'),Q('Сколько мужиков отправились искать счастливого?','Семь','Три','Пять','Двенадцать'),Q('Какая идея лежит в основе поэмы Некрасова?','Истинное счастье возможно для того, кто думает о народном благе','Счастье в богатстве и власти','Счастье человеку недоступно','Счастье только в семье'),Q('Кто из героев поэмы — защитник народа, мечтающий о счастье для всех?','Гриша Добросклонов','Яким Нагой','Ермил Гирин','Савелий'),Q('Кто рассказал о себе: «Семья была большущая, сварливая…»?','Матрёна Тимофеевна Корчагина','Ненила Власьевна','Княжна Переметьева','Старуха старая, рябая, одноглазая')]},
- {title:'Гроза',author:'А. Н. Островский',year:1859,era:'Реализм',genre:'драма',theme:'столкновение живого чувства с «тёмным царством» домостроя',heroes:[H('Катерина Кабанова','Молодая искренняя жена Тихона; полюбив другого, публично кается и бросается в Волгу'),H('Кабаниха','Властная вдова-купчиха, хранительница домостроя и «тёмного царства»'),H('Дикой','Купец-самодур, ругающий всех и не терпящий возражений'),H('Кулигин','Самоучка-механик, мечтающий о вечном двигателе и пользе для города'),H('Борис','Племянник Дикого, зависящий от дяди; любимый Катерины')],quotes:[],qa:[Q('Какой персонаж пьесы «Гроза» — представитель «тёмного царства»?','Кабаниха','Варвара','Тихон','Катерина'),Q('Кто назвал Катерину «лучом света в тёмном царстве»?','Н. А. Добролюбов','В. Г. Белинский','Д. И. Писарев','Н. Г. Чернышевский'),Q('В каком произведении действие протекает на фоне панорамы Волги?','«Гроза»','«Вишнёвый сад»','«Война и мир»','«Ионыч»'),Q('Чем заканчивается жизнь Катерины?','Она бросается в Волгу','Она уезжает с Борисом','Она уходит в монастырь','Она остаётся жить в доме Кабанихи'),Q('Какова тема пьесы «Гроза»?','Ущемление прав человека, порабощение','Судьба Раневской и Гаева','Вторжение капиталиста Кулигина в жизнь поместного дворянства','Взаимосвязь природы и человека')]},
- {title:'Обломов',author:'И. А. Гончаров',year:1859,era:'Реализм',genre:'роман',theme:'обломовщина, апатия и несостоявшаяся жизнь',heroes:[H('Илья Ильич Обломов','Добрый мечтательный помещик, почти не встающий с дивана'),H('Андрей Штольц','Деятельный друг Обломова, сын немца; воплощение трудолюбия'),H('Ольга Ильинская','Умная девушка, пробудившая Обломова к жизни, но расставшаяся с ним'),H('Агафья Пшеницына','Заботливая вдова, хозяйка квартиры; становится женой Обломова'),H('Захар','Преданный и ленивый слуга Обломова')],quotes:[],qa:[Q('Какой предмет одежды стал символом обломовской жизни?','Халат','Цилиндр','Шинель','Фрак'),Q('Кто в романе противопоставлен Обломову как человек дела?','Штольц','Тарантьев','Захар','Судьбинский'),Q('Как называется эпизод с идиллической жизнью родной деревни Обломова?','«Сон Обломова»','«Письмо Ольги»','«Обед у Пшеницыной»','«Отъезд в Париж»'),Q('Кто становится женой Обломова?','Агафья Пшеницына','Ольга Ильинская','Анна Одинцова','Наталья Ростова')]},
- {title:'Отцы и дети',author:'И. С. Тургенев',year:1862,era:'Реализм',genre:'социально-психологический роман',theme:'конфликт поколений и нигилизм',heroes:[H('Евгений Базаров','Студент-медик, нигилист, отрицающий авторитеты; умирает от заражения при вскрытии'),H('Павел Петрович Кирсанов','Аристократ-англоман, идейный противник нигилиста; стреляется с ним на дуэли'),H('Аркадий Кирсанов','Молодой друг нигилиста, увлёкшийся его идеями, но по натуре мягкий семьянин'),H('Анна Одинцова','Умная вдова, в которую влюбляется нигилист'),H('Николай Петрович Кирсанов','Добрый помещик, отец Аркадия, любит музыку и стихи')],quotes:[],qa:[Q('В каком произведении русской литературы появляется герой-нигилист?','«Отцы и дети»','«Преступление и наказание»','«Война и мир»','«Гроза»'),Q('К какой разновидности романа относится «Отцы и дети»?','Социально-психологический роман','Автобиографический роман','Воспитательный роман','Авантюрно-приключенческий роман'),Q('Какую роль играют женские образы в романе?','С их помощью проверяются личностные качества героев','Вдохновляют мужчин на поступки','Введены только для развития сюжета','Противопоставлены главному герою'),Q('От чего умирает Базаров?','Заражение при вскрытии тела умершего от тифа','Ранение на дуэли','Чахотка','Холера'),Q('Какую героиню полюбил Базаров?','Анну Одинцову','Фенечку','Катю Локтеву','Ольгу Ильинскую')]},
- {title:'Очарованный странник',author:'Н. С. Лесков',year:1873,era:'Реализм',genre:'повесть',theme:'праведничество, странничество и русский национальный характер',heroes:[H('Иван Северьяныч Флягин','Бывший крепостной конюх, обещанный матерью Богу; много раз был на краю гибели и выжил'),H('Груша','Красавица-цыганка, певица; по её просьбе герой сталкивает её в воду')],quotes:[],qa:[Q('Герой какого произведения был обещан Богу и «много раз погибал и не погиб»?','Флягин, «Очарованный странник»','Базаров, «Отцы и дети»','Безухов, «Война и мир»','Раскольников, «Преступление и наказание»'),Q('Как строится повествование «Очарованного странника»?','Рассказ героя, обрамлённый словами автора-повествователя','Только от лица автора','Из глав, у каждой свой рассказчик','Последовательный рассказ автора без обрамления'),Q('К какому жанру относится «Очарованный странник»?','Повесть','Роман-эпопея','Комедия','Драма'),Q('Кем начинал жизнь Флягин?','Конюхом (форейтором)','Монахом','Купцом','Офицером')]},
- {title:'История одного города',author:'М. Е. Салтыков-Щедрин',year:1870,era:'Реализм',genre:'сатирический роман-хроника',theme:'сатира на самодержавие и покорность народа',heroes:[H('Угрюм-Бурчеев','Градоначальник, мечтающий превратить город в казарму Непреклонск'),H('Брудастый','Градоначальник с механическим органчиком вместо головы')],quotes:[],qa:[Q('Какой основной приём использует Щедрин в «Истории одного города»?','Гротеск','Оксюморон','Олицетворение','Антитеза'),Q('Как называется город, история которого рассказана в романе?','Глупов','Калинов','Непреклонск','Обломовка'),Q('В каком жанре написана «История одного города»?','Сатирический роман','Исторический роман','Приключенческий роман','Философский роман'),Q('Какой градоначальник мечтал превратить Глупов в казарму?','Угрюм-Бурчеев','Брудастый','Фердыщенко','Бородавкин')]},
- {title:'Война и мир',author:'Л. Н. Толстой',year:1869,era:'Реализм',genre:'роман-эпопея',theme:'«мысль народная», судьбы людей на фоне войны 1812 года',heroes:[H('Пьер Безухов','Неуклюжий добрый толстяк в очках, незаконный сын графа; ищет смысл жизни, увлекается масонством, попадает в плен'),H('Андрей Болконский','Умный гордый князь; разочаровывается в славе после Аустерлица и умирает от раны'),H('Наташа Ростова','Живая поэтичная девушка; влюбляется в Анатоля, затем выходит замуж за Пьера'),H('Николай Ростов','Брат Наташи, гусар; женится на Марье Болконской'),H('Платон Каратаев','Солдат-крестьянин, воплощение народной мудрости и смирения'),H('Долохов','Офицер-бретёр, стреляется на дуэли с Пьером')],quotes:['Нет величия там, где нет простоты, добра и правды'],qa:[Q('Завершите фразу Толстого: «Нет и не может быть величия там, где нет…»','простоты, добра и правды','стремления к славе','великих поступков','практичности и деятельности'),Q('Какая идея главная в романе «Война и мир»?','Народная мысль','Идея сверхчеловека','Идея всеобщего равенства','Идея власти денег'),Q('Какой приём лежит в основе названия «Война и мир»?','Антитеза','Гипербола','Оксюморон','Олицетворение'),Q('Где разочаровался в идеале славы Андрей Болконский?','Под Аустерлицем','Под Бородином','В Смоленске','В Петербурге'),Q('Кто стрелялся на дуэли с Пьером Безуховым?','Долохов','Курагин','Болконский','Ростов'),Q('Какой герой олицетворяет в романе народную мудрость и смирение?','Платон Каратаев','Пьер Безухов','Николай Ростов','Долохов'),Q('Какому герою соответствует портрет: «массивный, толстый молодой человек в очках, незаконный сын екатерининского вельможи»?','Пьеру Безухову','Анатолю Курагину','Андрею Болконскому','Николаю Ростову'),Q('Какой героине соответствует портрет: «черноглазая, с большим ртом, некрасивая, но живая девочка»?','Наталье Ростовой','Марье Болконской','Анне Шерер','Элен Курагиной')]},
- {title:'Студент',author:'А. П. Чехов',year:1894,era:'Реализм',genre:'рассказ',theme:'связь времён, красота и правда',heroes:[H('Иван Великопольский','Студент духовной академии; пересказывает двум крестьянкам евангельский рассказ об отречении Петра')],quotes:[],qa:[Q('О каком библейском эпизоде рассказывает героиня рассказа «Студент»?','Об отречении апостола Петра','О потопе','О Рождестве','О Страшном суде'),Q('Кем является герой рассказа «Студент»?','Студентом духовной академии','Студентом-медиком','Студентом юридического факультета','Студентом-филологом')]},
- {title:'Ионыч',author:'А. П. Чехов',year:1898,era:'Реализм',genre:'рассказ',theme:'духовная деградация человека в обывательской среде',heroes:[H('Дмитрий Старцев','Земский врач; из влюблённого молодого человека превращается в богатого, толстого и равнодушного обывателя'),H('Екатерина Туркина','Дочь хозяев литературного салона, мечтающая стать пианисткой'),H('Вера Иосифовна Туркина','Хозяйка салона, пишущая бездарные романы')],quotes:[],qa:[Q('Кем является главный герой рассказа «Ионыч»?','Молодым врачом','Преподавателем греческого и латинского языков','Мелким чиновником','Студентом юридического факультета'),Q('Какая семья считалась самой образованной в городе в рассказе «Ионыч»?','Семья Туркиных','Семья Беликовых','Семья Буркиных','Семья Алехиных'),Q('Пантелеймон, доктор Старцев, семья Туркиных — герои какого произведения?','Рассказа «Ионыч»','Повести «Очарованный странник»','Романа «Обломов»','Романа «Война и мир»'),Q('Что происходит со Старцевым за годы жизни в городе?','Он опошляется и превращается в обывателя','Он становится знаменитым писателем','Он уезжает в столицу и делает карьеру','Он уходит в монастырь')]},
- {title:'Дама с собачкой',author:'А. П. Чехов',year:1899,era:'Реализм',genre:'рассказ',theme:'настоящая любовь, нарушающая привычный порядок жизни',heroes:[H('Дмитрий Гуров','Московский банковский служащий; встретив героиню в Ялте, впервые по-настоящему полюбил'),H('Анна Сергеевна','Молодая замужняя дама, приехавшая отдыхать в Ялту с собачкой')],quotes:[],qa:[Q('Где познакомились герои рассказа «Дама с собачкой»?','В Ялте','В Москве','В Петербурге','В Париже')]},
- {title:'Вишнёвый сад',author:'А. П. Чехов',year:1904,era:'Реализм',genre:'комедия',theme:'уход старой дворянской жизни и неумение героев сохранить сад',heroes:[H('Любовь Андреевна Раневская','Хозяйка имения, вернувшаяся из Парижа; привязана к прошлому и не умеет считать деньги'),H('Леонид Андреевич Гаев','Её брат, мечтатель и любитель бильярдных словечек'),H('Ермолай Лопахин','Купец, потомок крепостных, который покупает вишнёвый сад'),H('Пётр Трофимов','Вечный студент, говорящий о новой жизни'),H('Фирс','Старый слуга, забытый в заколоченном доме')],quotes:[],qa:[Q('Как определил жанр «Вишнёвого сада» сам Чехов?','Комедия','Трагикомедия','Социальная драма','Драма'),Q('Какова судьба Фирса в финале пьесы?','Его забыли в оставленном доме','Он уезжает с Раневской за границу','Его отвезли в пансион для престарелых','Он переходит на службу к Лопахину'),Q('Кто покупает вишнёвый сад?','Лопахин','Гаев','Трофимов','Епиходов'),Q('Что характерно для новой драматургии Чехова?','Отсутствие яркого внешнего конфликта, подтекст','Резкий конфликт добра и зла','Единство времени и места по канонам классицизма','Диалоги в стихах')]},
- {title:'Шагреневая кожа',author:'О. де Бальзак',year:1831,era:'Реализм',genre:'философско-фантастический роман',theme:'цена исполнения желаний и разрушительная власть страстей',heroes:[H('Рафаэль де Валантен','Разорившийся молодой дворянин, получивший волшебную шагреневую кожу'),H('Полина','Любимая героя, которая заботится о нём в последние месяцы')],quotes:[],qa:[Q('Что происходит с шагреневой кожей при каждом исполнении желания?','Она уменьшается, сокращая жизнь владельца','Она увеличивается','Она исчезает сразу','Она меняет цвет'),Q('Кому принадлежала шагреневая кожа в романе Бальзака?','Рафаэлю де Валантену','Растиньяку','Горио','Люсьену де Рюбампре')]},
- {title:'Кукольный дом',author:'Г. Ибсен',year:1879,era:'Новая драма',genre:'социальная драма',theme:'женская независимость и разрушение семейной иллюзии',heroes:[H('Нора Хельмер','Жена банковского служащего; тайно взяла деньги для лечения мужа, а в финале уходит из дома'),H('Торвальд Хельмер','Муж Норы, думающий прежде всего о репутации'),H('Крогстад','Мелкий банкир-шантажист, держащий Нору в страхе'),H('Кристина Линде','Подруга молодости Норы, ищущая работу')],quotes:[],qa:[Q('Что решает Нора в финале пьесы «Кукольный дом»?','Уйти от мужа','Остаться и всё простить','Просить прощения у Крогстада','Покончить с собой'),Q('Зачем Нора взяла деньги в долг?','Чтобы увезти больного мужа лечиться в Италию','Чтобы купить подарки детям','Чтобы открыть своё дело','Чтобы погасить долги отца'),Q('Кто шантажирует Нору?','Крогстад','Ранк','Хельмер','Линде')]},
- {title:"Евгений Онегин",author:"А. С. Пушкин",year:1833,era:"Золотой век",genre:"роман в стихах",theme:"«лишний человек», судьба и выбор",
-  heroes:[
-   {name:"Евгений Онегин",desc:"Молодой петербургский дворянин, разочарованный светской жизнью; отвергает любовь Татьяны и убивает друга на дуэли"},
-   {name:"Владимир Ленский",desc:"Молодой поэт-романтик, жених Ольги; погибает на дуэли с лучшим другом"},
-   {name:"Татьяна Ларина",desc:"Провинциальная дворянка, первой признаётся в любви и позже отвечает отказом"},
-   {name:"Ольга Ларина",desc:"Младшая сестра Татьяны, весёлая и легкомысленная невеста Ленского"}],
-  quotes:["Мы все учились понемногу чему-нибудь и как-нибудь"]},
- {title:"Мёртвые души",author:"Н. В. Гоголь",year:1842,era:"Реализм",genre:"поэма",theme:"пороки помещичьей России",
-  heroes:[
-   {name:"Чичиков",desc:"Делец, скупает у помещиков умерших крестьян"},
-   {name:"Манилов",desc:"Помещик-мечтатель, сладкий на слова и пустой, хозяйством не занимается"},
-   {name:"Коробочка",desc:"Скупая и недоверчивая помещица, торгуется из-за мёртвых душ"},
-   {name:"Ноздрёв",desc:"Помещик-лгун и азартный игрок, любитель собак и ярмарочных скандалов"},
-   {name:"Собакевич",desc:"Грубый, крепкий помещик, похожий на медведя; хвалит умерших крестьян как товар"},
-   {name:"Плюшкин",desc:"Богатый помещик-скряга, доведший хозяйство и самого себя до нищенского вида"}],
-  quotes:[]},
- {title:"Преступление и наказание",author:"Ф. М. Достоевский",year:1866,era:"Реализм",genre:"роман",theme:"теория «право имею» и нравственное возрождение",qa:[Q('На какой теории основан замысел Раскольникова?','Деление людей на «тварей дрожащих» и «право имеющих»','Все люди равны и должны делить имущество','Любое насилие недопустимо','Деньги решают всё'),Q('Каким предстаёт Петербург в романе «Преступление и наказание»?','Мрачным, враждебным человеку','Нарядным и праздничным','Просторным и уютным','Не влияющим на сюжет'),Q('Кому снится сон об убиваемой кляче?','Раскольникову','Лужину','Мармеладову','Свидригайлову'),Q('Какая черта характера Сони Мармеладовой главная?','Жертвенность','Лицемерие','Легкомыслие','Свободолюбие'),Q('Как называется равноправие самостоятельных голосов героев в романах Достоевского?','Полифония','Антитеза','Ремарка','Оксюморон'),Q('Кого убивает Раскольников?','Старуху-процентщицу и её сестру Лизавету','Только старуху-процентщицу','Свидригайлова','Лужина')],
-  heroes:[
-   {name:"Раскольников",desc:"Бывший студент, убивает старуху-процентщицу ради своей теории"},
-   {name:"Соня Мармеладова",desc:"Дочь спившегося чиновника, вынужденная зарабатывать на семью; верующая, убеждает Раскольникова покаяться"},
-   {name:"Свидригайлов",desc:"Помещик с тёмным прошлым, преследует сестру Раскольникова"},
-   {name:"Порфирий Петрович",desc:"Следователь, психологически давит на Раскольникова и добивается признания"},
-   {name:"Разумихин",desc:"Добрый и энергичный студент, друг Раскольникова, заботится о его семье"},
-   {name:"Лужин",desc:"Расчётливый делец, жених Дуни, пытается обвинить Соню в краже"}],
-  quotes:[]}
+const $ = s => document.querySelector(s);
+const h = $('#h');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[m]));
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => {
+  const copy = [...a];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
+const store = {
+  get: (k, d) => {
+    try {
+      const v = localStorage.getItem('lit:v1:' + k);
+      return v == null ? d : JSON.parse(v);
+    } catch {
+      return d;
+    }
+  },
+  set: (k, v) => {
+    try {
+      localStorage.setItem('lit:v1:' + k, JSON.stringify(v));
+    } catch {}
+  }
+};
+
+const Q = (q, ...a) => ({ q, a });
+const H = (name, desc) => ({ name, desc });
+
+const BASE = [
+  {
+    title: 'Лирика (1 семестр: Тютчев, Фет, Некрасов)',
+    author: 'Ф. И. Тютчев, А. А. Фет, Н. А. Некрасов',
+    year: 'XIX век',
+    era: 'Реализм / романтизм',
+    genre: 'Лирика',
+    theme: 'Философская, пейзажная и гражданская лирика; любовь, природа и судьба',
+    heroes: [
+      H('Лирический герой Тютчева', 'Созерцает стихии, тайну души и судьбу России'),
+      H('Лирический герой Фета', 'Передаёт тонкие движения чувства, природу и гармонию'),
+      H('Лирический герой Некрасова', 'Сочетает гражданскую боль за народ и личную лирику')
+    ],
+    quotes: [
+      '«Silentium!» («Как сердцу высказать себя...»)',
+      '«Умом Россию не понять...»',
+      '«Шёпот, робкое дыханье...»'
+    ],
+    qa: [
+      Q('Укажите характер лирики Ф. И. Тютчева', 'Философская лирика', 'Медитативная лирика', 'Суггестивная лирика', 'Объективная лирика'),
+      Q('Любовно-трагедийный цикл в поэзии Тютчева носит название', 'Денисьевский', 'Никитинский', 'Панаевский', 'Воронцовский'),
+      Q('Какова роль пейзажа в лирике Фета?', 'Выполняет эстетическую функцию', 'Является фоном происходящих событий', 'Дополняет социальную характеристику', 'Является средством выражения философских обобщений автора')
+    ]
+  },
+  {
+    title: 'Кому на Руси жить хорошо',
+    author: 'Н. А. Некрасов',
+    year: 1866,
+    era: 'Реализм',
+    genre: 'Поэма-эпопея',
+    theme: 'Поиск народного счастья, судьба крестьянства и пробуждение народа',
+    heroes: [
+      H('Семь крестьян', 'Отправляются искать ответ, кому на Руси живётся вольготно и счастливо'),
+      H('Матрёна Тимофеевна Корчагина', 'Героиня главы «Крестьянка», воплощение стойкости и женской доли'),
+      H('Гриша Добросклонов', 'Заступник народа, мечтающий о счастье для всех')
+    ],
+    quotes: [
+      '«В каком году — рассчитывай, / В какой земле — угадай...»',
+      '«Семья была большущая, / Сварливая...»'
+    ],
+    qa: [
+      Q('Кого искали герои поэмы Некрасова «Кому на Руси жить хорошо»?', 'Счастливого', 'Богатого', 'Птичку-пеночку', 'Учёного'),
+      Q('Какая основная идея лежит в поэме Н. А. Некрасова «Кому на Руси жить хорошо»?', 'Истинное счастье возможно только для человека, думающего о народном благе', 'Счастье в богатстве и власти', 'Счастье человеку недоступно', 'Счастье только в семье'),
+      Q('Кто из поэмы «Кому на Руси жить хорошо» рассказал о себе: «Семья была большущая, Сварливая...»?', 'Матрёна Тимофеевна Корчагина', 'Ненила Власьевна', 'Княжна Переметьева', 'Старуха старая, рябая, одноглазая')
+    ]
+  },
+  {
+    title: 'Гроза',
+    author: 'А. Н. Островский',
+    year: 1859,
+    era: 'Реализм',
+    genre: 'Драма',
+    theme: 'Конфликт живой души и «тёмного царства», деспотизм и жажда свободы',
+    heroes: [
+      H('Катерина Кабанова', 'Чувствительная героиня, «луч света в тёмном царстве»'),
+      H('Кабаниха', 'Деспотичная свекровь, представительница «тёмного царства»'),
+      H('Кулигин', 'Часовщик-самоучка, мечтатель и обличитель нравов города')
+    ],
+    quotes: [
+      '«Отчего люди не летают так, как птицы?»'
+    ],
+    qa: [
+      Q('Какой персонаж из пьесы «Гроза» является представителем «тёмного царства»?', 'Кабаниха', 'Варвара', 'Тихон', 'Катерина'),
+      Q('Темой пьесы «Гроза» является:', 'Ущемление прав человека, порабощение', 'Судьба Раневской, Гаева', 'Вторжение в жизнь поместного дворянства капиталиста Кулигина', 'Взаимосвязь природы и человека')
+    ]
+  },
+  {
+    title: 'Обломов',
+    author: 'И. А. Гончаров',
+    year: 1859,
+    era: 'Реализм',
+    genre: 'Роман',
+    theme: '«Обломовщина», душевная апатия, любовь и поиск жизненного пути',
+    heroes: [
+      H('Илья Ильич Обломов', 'Добрый, мечтательный барин, привязанный к привычному покою'),
+      H('Андрей Иванович Штольц', 'Энергичный и деятельный друг Обломова; его антипод'),
+      H('Ольга Сергеевна Ильинская', 'Чувственная и умная героиня, пытающаяся пробудить Обломова')
+    ],
+    quotes: [
+      '«Лежать — это не значит ничего не делать».'
+    ],
+    qa: [
+      Q('Какой бытовой предмет сопровождает Обломова в романе?', 'Халат', 'Диван', 'Книга', 'Перо и чернила'),
+      Q('Кто становится женой Обломова?', 'Агафья Пшеницына', 'Ольга Ильинская', 'Анна Одинцова', 'Наталья Ростова')
+    ]
+  },
+  {
+    title: 'Отцы и дети',
+    author: 'И. С. Тургенев',
+    year: 1862,
+    era: 'Реализм',
+    genre: 'Социально-психологический роман',
+    theme: 'Конфликт поколений, нигилизм, проверка взглядов любовью и жизнью',
+    heroes: [
+      H('Евгений Васильевич Базаров', 'Нигилист, врач-естествоиспытатель, отвергающий прежние авторитеты'),
+      H('Аркадий Николаевич Кирсанов', 'Друг Базарова, выбирающий семейные ценности'),
+      H('Николай Петрович Кирсанов', 'Помещик старого поколения, мягкий и душевный человек')
+    ],
+    quotes: [
+      '«Природа не храм, а мастерская, и человек в ней работник».'
+    ],
+    qa: [
+      Q('В каком произведении русской литературы появляется герой-нигилист?', 'И. С. Тургенев «Отцы и дети»', 'А. Н. Островский «Гроза»', 'Ф. М. Достоевский «Преступление и наказание»', 'Л. Н. Толстой «Война и мир»'),
+      Q('Какую роль играют женские образы в романе Тургенева «Отцы и дети»?', 'С их помощью проверяются личностные качества героев', 'Вдохновляют мужчин на поступки', 'Введены только для развития сюжета', 'Противопоставлены главному герою'),
+      Q('От чего умирает Базаров?', 'Заражение при вскрытии тела умершего от тифа', 'Ранение на дуэли', 'Чахотка', 'Холера')
+    ]
+  },
+  {
+    title: 'Очарованный странник',
+    author: 'Н. С. Лесков',
+    year: 1873,
+    era: 'Реализм',
+    genre: 'Повесть',
+    theme: 'Судьба странника и праведника, испытания, вера и связь с Родиной',
+    heroes: [
+      H('Иван Северьянович Флягин', '«Очарованный странник», переживший множество испытаний и сохранивший душу'),
+      H('Груша', 'Героиня драматического эпизода в судьбе Флягина')
+    ],
+    quotes: [
+      '«Помирать — так помирать, а всё ещё хочется пожить».'
+    ],
+    qa: [
+      Q('Как строится повествование «Очарованного странника»?', 'Состоит из основного сюжета (рассказ от лица главного героя) и обрамляющего (рассказ повествователя)', 'Последовательный рассказ о событиях от лица автора-повествователя', 'Рассказ о событиях от лица главного героя', 'Сюжет состоит из нескольких глав, каждая из которых имеет своего рассказчика'),
+      Q('Главной темой произведения «Очарованный странник» является:', 'Глубокая связь человека с Родиной и религией', 'Тема войны и мира', 'Любовь, истинное счастье человека, семья', 'Ущемление прав человека, порабощение'),
+      Q('Герой какого произведения при рождении был обещан Богу, «много раз погибал и не погиб»?', 'Н. С. Лесков «Очарованный странник», Флягин', 'И. С. Тургенев «Отцы и дети», Базаров', 'Л. Н. Толстой «Война и мир», Безухов', 'Ф. М. Достоевский «Преступление и наказание», Раскольников')
+    ]
+  },
+  {
+    title: 'История одного города',
+    author: 'М. Е. Салтыков-Щедрин',
+    year: 1870,
+    era: 'Реализм',
+    genre: 'Сатирический роман-хроника',
+    theme: 'Сатира на произвол власти и пассивность обывателей',
+    heroes: [
+      H('Градоначальники Глупова', 'Символ самовластия, бездумного управления и казарменного порядка'),
+      H('Глуповцы', 'Жители города, терпящие гнёт')
+    ],
+    quotes: [
+      '«Просвещение внедрять с умеренностью...»'
+    ],
+    qa: [
+      Q('Основной прием, используемый в романе «История одного города»?', 'Гротеск', 'Оксюморон', 'Олицетворение', 'Антитеза'),
+      Q('В каком литературном жанре написан роман «История одного города»?', 'Сатирический роман', 'Исторический роман', 'Приключенческий роман', 'Философский роман')
+    ]
+  },
+  {
+    title: 'Преступление и наказание',
+    author: 'Ф. М. Достоевский',
+    year: 1866,
+    era: 'Реализм',
+    genre: 'Социально-психологический роман',
+    theme: 'Нравственная проверка теории «права сильного», совесть и духовное возрождение',
+    heroes: [
+      H('Родион Раскольников', 'Бывший студент, создавший теорию деления людей на «тварей дрожащих» и «право имеющих»'),
+      H('Соня Мармеладова', 'Воплощение жертвенности, сострадания и веры'),
+      H('Порфирий Петрович', 'Следователь, ведущий психологический поединок с Раскольниковым')
+    ],
+    quotes: [
+      '«Тварь я дрожащая или право имею?»'
+    ],
+    qa: [
+      Q('На каких принципах основывалась теория Раскольникова в романе «Преступление и наказание»?', 'На идее деления людей на «тварей дрожащих» и «право имеющих»', 'На практическом расчёте', 'На экономических принципах', 'На идее равенства людей'),
+      Q('Кому из героев романа Достоевского «Преступление и наказание» снится сон об убиваемой кляче?', 'Раскольникову', 'Лужину', 'Мармеладову', 'Свидригайлову'),
+      Q('Назовите основную черту характера Сони Мармеладовой (Достоевский «Преступление и наказание»)', 'Жертвенность', 'Лицемерие', 'Легкомыслие', 'Свободолюбие'),
+      Q('Как называется равноправие самостоятельных голосов героев в романах Достоевского?', 'Полифония', 'Антитеза', 'Ремарка', 'Оксюморон')
+    ]
+  },
+  {
+    title: 'Война и мир',
+    author: 'Л. Н. Толстой',
+    year: 1869,
+    era: 'Реализм',
+    genre: 'Роман-эпопея',
+    theme: 'Судьба народа и личности, «мысль народная», война и мир',
+    heroes: [
+      H('Пьер Безухов', 'Искатель правды и смысла жизни'),
+      H('Андрей Болконский', 'Герой, разочаровавшийся в ложной славе под Аустерлицем'),
+      H('Наташа Ростова', 'Живая, непосредственная героиня, носительница душевной правды'),
+      H('Николай Ростов', 'Человек чести, долга и семьи'),
+      H('Фёдор Долохов', 'Смелый, жёсткий офицер и дуэлянт')
+    ],
+    quotes: [
+      '«Нет и не может быть величия там, где нет простоты, добра и правды».'
+    ],
+    qa: [
+      Q('Завершите фразу Л. Н. Толстого: «Нет и не может быть величия там, где нет...».', 'простоты, добра и правды', 'стремления к славе', 'великих поступков', 'практичности и деятельности'),
+      Q('Укажите основную идею романа Л. Н. Толстого «Война и мир»', 'Идея народной мысли', 'Идея сверхчеловека', 'Идея всеобщего равенства', 'Идея мира как основа бытия'),
+      Q('Какому герою романа «Война и мир» соответствует портрет: «...массивный, толстый молодой человек с стриженою головой, в очках...»?', 'Пьеру Безухову', 'Анатолю Курагину', 'Андрею Болконскому', 'Николаю Ростову'),
+      Q('Какой героине романа «Война и мир» соответствует портрет: «Черноглазая, с большим ртом, некрасивая, но живая девочка...»?', 'Наталье Ростовой', 'Марье Болконской', 'Анне Шерер', 'Элен Курагиной')
+    ]
+  },
+  {
+    title: 'Проза и драматургия А. П. Чехова («Студент», «Ионыч», «Дама с собачкой», «Вишнёвый сад»)',
+    author: 'А. П. Чехов',
+    year: 1904,
+    era: 'Реализм / новая драма',
+    genre: 'Рассказ, комедия',
+    theme: 'Опошление души или внутреннее обновление, уходящий уклад и подтекст',
+    heroes: [
+      H('Дмитрий Старцев (Ионыч)', 'Земский врач, постепенно превращающийся в скупого обывателя'),
+      H('Семья Туркиных', 'Семья, считавшаяся самой образованной и интеллигентной в городе в рассказе «Ионыч»'),
+      H('Фирс', 'Старый лакей в пьесе «Вишнёвый сад», забытый в заколоченном доме'),
+      H('Раневская и Гаев', 'Прежние владельцы вишнёвого сада')
+    ],
+    quotes: [
+      '«Правда и красота управляли человеческою жизнью там, в саду...»'
+    ],
+    qa: [
+      Q('Какая семья считалась самой образованной и интеллигентной в городе в рассказе Чехова «Ионыч»?', 'Семья Туркиных', 'Семья Беликовых', 'Семья Буркиных', 'Семья Алёхиных'),
+      Q('Какова судьба Фирса в финале пьесы А. П. Чехова «Вишнёвый сад»?', 'Забыт в оставленном доме', 'Уезжает с Раневской за границу', 'Отвезён в пансион для престарелых', 'Переходит на службу к Лопахину'),
+      Q('Как определял жанр пьесы «Вишнёвый сад» сам Чехов?', 'Комедия', 'Трагикомедия', 'Социальная драма', 'Драма')
+    ]
+  },
+  {
+    title: 'Зарубежная классика 1 семестра («Шагреневая кожа», «Кукольный дом»)',
+    author: 'Оноре де Бальзак, Генрик Ибсен',
+    year: 'XIX век',
+    era: 'Реализм / «новая драма»',
+    genre: 'Роман, драма',
+    theme: 'Цена желаний, иллюзия семейного благополучия и личный выбор',
+    heroes: [
+      H('Рафаэль де Валентен', 'Герой романа Бальзака «Шагреневая кожа»'),
+      H('Нора Хельмер', 'Героиня пьесы Ибсена «Кукольный дом»')
+    ],
+    quotes: [
+      '«С каждым желанием сокращается жизнь...»'
+    ],
+    qa: [
+      Q('Кто написал пьесу «Кукольный дом» из списка 1 семестра?', 'Генрик Ибсен', 'Оноре де Бальзак', 'А. П. Чехов', 'И. С. Тургенев'),
+      Q('Кто написал роман «Шагреневая кожа» из списка 1 семестра?', 'Оноре де Бальзак', 'Генрик Ибсен', 'Ф. М. Достоевский', 'Н. С. Лесков')
+    ]
+  },
+  {
+    title: 'Список литературы 2 семестра (Куприн, Бунин, Горький, Андреев, Блок, Маяковский, Есенин, Мандельштам)',
+    author: 'А. И. Куприн, И. А. Бунин, М. Горький, Л. Н. Андреев, А. А. Блок, В. В. Маяковский, С. А. Есенин, О. Э. Мандельштам',
+    year: 'Конец XIX — 1930-е гг.',
+    era: 'Серебряный век / реализм / модернизм / авангард',
+    genre: 'Повесть, рассказ, пьеса, поэма, лирика',
+    theme: 'Любовь, трагизм существования, излом эпох, судьба поэта и России',
+    heroes: [
+      H('Олеся', 'Героиня повести А. И. Куприна «Олеся»'),
+      H('Господин из Сан-Франциско', 'Герой рассказа И. А. Бунина'),
+      H('Старуха Изергиль и Данко', 'Герои рассказа-триптиха М. Горького'),
+      H('Иуда Искариот', 'Герой повести Л. Н. Андреева')
+    ],
+    quotes: [
+      '«Ночь, улица, фонарь, аптека...»',
+      '«Послушайте! Ведь, если звёзды зажигают...»',
+      '«Не жалею, не зову, не плачу...»'
+    ],
+    qa: [
+      Q('Кому принадлежит повесть «Олеся» из списка литературы 2 семестра?', 'А. И. Куприн', 'И. А. Бунин', 'М. Горький', 'Л. Н. Андреев'),
+      Q('Кто автор рассказа-триптиха «Старуха Изергиль»?', 'М. Горький', 'И. А. Бунин', 'А. И. Куприн', 'Л. Н. Андреев'),
+      Q('Кому принадлежит поэма «Облако в штанах»?', 'В. В. Маяковский', 'А. А. Блок', 'С. А. Есенин', 'О. Э. Мандельштам')
+    ]
+  }
 ];
 
-const $=s=>document.querySelector(s), out=h=>$("#app").innerHTML=h;
-const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const rnd=a=>a[Math.floor(Math.random()*a.length)];
-const shuffle=a=>[...a].sort(()=>Math.random()-.5);
-const store={
-  get:(k,d)=>{try{const v=localStorage.getItem("lit:"+k);return v==null?d:JSON.parse(v)}catch{return d}},
-  set:(k,v)=>{try{localStorage.setItem("lit:"+k,JSON.stringify(v))}catch{}}
-};
-const getCustom=()=>store.get("custom",[]);
-let W=[]; const reload=()=>{W=[...BASE,...getCustom()]}; reload();
-let again=()=>{};
-
-const pick=(a,k)=>{const m=store.get("miss",{});const ws=a.map(x=>1+3*(m[k(x)]||0));let r=Math.random()*ws.reduce((p,c)=>p+c,0);for(let i=0;i<a.length;i++){r-=ws[i];if(r<0)return a[i]}return a[a.length-1]};
-function paintScore(){const s=store.get("score",{ok:0,all:0});$("#score").textContent=s.all?`Счёт ${s.ok}/${s.all}`:""}
-
-function ask(question,correct,pool,key,cb){
-  const opts=shuffle([correct,...shuffle([...new Set(pool)].filter(x=>x!==correct)).slice(0,3)]);
-  out(`<p class="q">${e(question)}</p><div class="opts">`+opts.map(o=>`<button class="o" data-v="${e(o)}">${e(o)}</button>`).join("")+`</div><div id="fb"></div>`);
-  const btns=document.querySelectorAll(".o");
-  btns.forEach(b=>b.onclick=()=>{
-    const ok=b.dataset.v===correct, s=store.get("score",{ok:0,all:0});
-    s.all++; if(ok)s.ok++; store.set("score",s); paintScore();
-    if(key){const m=store.get("miss",{});m[key]=ok?Math.max(0,(m[key]||0)-1):Math.min(5,(m[key]||0)+2);if(!m[key])delete m[key];store.set("miss",m)}
-    btns.forEach(x=>{x.disabled=true; if(x.dataset.v===correct)x.classList.add("ok")});
-    if(!ok)b.classList.add("bad");
-    $("#fb").innerHTML=`<p class="fb ${ok?"ok":"bad"}">${ok?"Верно":"Неверно"}<small>Правильный ответ: ${e(correct)}${ok?"":". Такой вопрос будет попадаться чаще."}</small></p><button class="primary" id="nx">Дальше</button>`;
-    $("#nx").onclick=()=>cb?cb(ok):again(); $("#nx").focus();
-  });
-}
-function quiz(){again=quiz;const w=pick(W,y=>"a:"+y.title);ask(`Кто автор «${w.title}»?`,w.author,W.map(x=>x.author),"a:"+w.title)}
-function quotes(){again=quotes;const q=W.flatMap(w=>w.quotes.map(t=>({t,title:w.title})));
-  if(!q.length)return out('<p class="empty">Пока нет цитат. Добавьте их во вкладке «＋ Книга».</p>');const x=pick(q,y=>"q:"+y.t);
-  ask(`«${x.t}» — из какого произведения?`,x.title,W.map(w=>w.title),"q:"+x.t)}
-function heroes(){again=heroes;const all=W.flatMap(w=>w.heroes.map(h=>({...h,title:w.title}))), h=all.filter(x=>x.desc);
-  if(!h.length)return out('<p class="empty">Нет героев с описанием.</p>');const x=pick(h,y=>"h:"+y.name);
-  if(Math.random()<.4)return ask(`В каком произведении действует герой «${x.name}»?`,x.title,W.map(w=>w.title),'hw:'+x.name);
-  ask(`Кто этот герой? ${x.desc}`,x.name,all.map(y=>y.name),'h:'+x.name)}
-function summary(){
-  out(W.map(w=>`<section class="book"><h3>${e(w.title)}</h3><small>${e(w.author)}, ${w.year||"—"}</small><ul>`+
-    (w.heroes.length?w.heroes.map(h=>`<li><b>${e(h.name)}</b>${h.desc?" — "+e(h.desc):""}</li>`).join(""):"<li>героев нет</li>")+"</ul></section>").join(""));
-}
-const INT=[0,6e5,864e5,2592e5,6048e5,18144e5];
-function cards(force){
-  const sr=store.get("sr",{}), now=Date.now(), old=store.get("known",{});
-  for(const t in old)if(!sr[t])sr[t]={l:2,due:now+INT[2]};
-  if(Object.keys(old).length){store.set("sr",sr);store.set("known",{})}
-  const due=W.filter(w=>!sr[w.title]||sr[w.title].due<=now), pool=force?W:due;
-  const mastered=W.filter(w=>sr[w.title]&&sr[w.title].l>=3).length;
-  const prog=`<p class="prog">К повторению: ${due.length} · освоено ${mastered} из ${W.length}</p>`;
-  if(!pool.length){
-    const next=Math.min(...W.map(w=>sr[w.title].due)), mins=Math.max(1,Math.round((next-now)/6e4));
-    const when=mins<60?`через ${mins} мин`:mins<2880?`через ${Math.round(mins/60)} ч`:`через ${Math.round(mins/1440)} дн`;
-    out(prog+`<div class="card"><div class="t">На сейчас всё 🎉</div><div class="hint">Следующая карточка ${when}</div></div><div class="row"><button class="ghost" id="r">Повторить всё равно</button></div>`);
-    $("#r").onclick=()=>cards(true);return}
-  const w=rnd(pool);
-  out(`${prog}<div class="card"><div class="t">${e(w.title)}</div><div class="hint">Вспомните автора, год и тему</div></div><div class="row"><button class="primary" id="s">Показать ответ</button></div>`);
-  $("#s").onclick=()=>{
-    out(`${prog}<div class="card"><div class="au">${e(w.author)}</div><div class="yr">${w.year||"—"}</div>
-         <div class="chips">${[w.genre,w.era].filter(Boolean).map(x=>`<span class="chip">${e(x)}</span>`).join("")}</div>
-         <div class="th">${e(w.theme)}</div></div>
-         <div class="row"><button class="primary" id="y">Знаю</button><button class="ghost" id="n">Повторить</button></div>`);
-    $("#y").onclick=()=>{const l=Math.min(((sr[w.title]||{}).l||0)+1,5);sr[w.title]={l,due:Date.now()+INT[l]};store.set("sr",sr);cards(force)};
-    $("#n").onclick=()=>{sr[w.title]={l:0,due:Date.now()+12e4};store.set("sr",sr);cards(force)};
+const storeCustom = () => {
+  const c = store.get('custom', {});
+  return {
+    books: Array.isArray(c.books) ? c.books : [],
+    qa: Array.isArray(c.qa) ? c.qa : []
   };
-}
-function timeline(){
-  out('<ol class="tl">'+[...W].sort((a,b)=>(a.year||9999)-(b.year||9999)).map(w=>`<li><span class="y">${w.year||"—"}</span>${e(w.author)}, «${e(w.title)}» <small>${e(w.era)}</small></li>`).join("")+"</ol>");
+};
+
+const allBooks = () => [...BASE, ...storeCustom().books];
+
+const pick = (a, c) => {
+  const pool = a.filter(x => x !== c);
+  return pool.length ? rnd(pool) : rnd(a);
+};
+
+const pointsScore = () => {
+  const s = store.get('score', { ok: 0, all: 0 });
+  const el = $('#score');
+  if (el) el.textContent = `Счёт: ${s.ok}/${s.all}`;
+};
+
+const addScore = ok => {
+  const s = store.get('score', { ok: 0, all: 0 });
+  s.all += 1;
+  if (ok) s.ok += 1;
+  store.set('score', s);
+  pointsScore();
+};
+
+const getActiveTab = () => {
+  const cur = document.querySelector('nav button[aria-current="true"]');
+  return cur ? cur.dataset.tab : 'cards';
+};
+
+const reload = () => go(getActiveTab());
+
+function ask(qText, correct, pool, key, cb) {
+  const opts = shuffle([correct, ...shuffle(pool.filter(x => x !== correct)).slice(0, 3)]);
+  h.innerHTML = `
+    <div class="card">
+      <p class="q">${esc(qText)}</p>
+      <div class="opts">
+        ${opts.map(o => `<button type="button" class="o" data-v="${esc(o)}">${esc(o)}</button>`).join('')}
+      </div>
+      <div id="fb" class="fb" aria-live="polite"></div>
+    </div>
+  `;
+
+  const btns = [...h.querySelectorAll('.opts .o')];
+  const fb = $('#fb');
+
+  btns.forEach(b => {
+    b.onclick = () => {
+      if (b.disabled) return;
+      const isOk = b.dataset.v === correct;
+      addScore(isOk);
+      btns.forEach(x => {
+        x.disabled = true;
+        if (x.dataset.v === correct) x.classList.add('ok');
+        else if (x === b) x.classList.add('bad');
+      });
+
+      if (key) {
+        const m = store.get('miss', {});
+        if (isOk) delete m[key];
+        else m[key] = (m[key] || 0) + 1;
+        store.set('miss', m);
+      }
+
+      fb.className = 'fb ' + (isOk ? 'ok' : 'bad');
+      fb.innerHTML = isOk
+        ? `<div>Верно!</div><div class="row"><button type="button" class="primary" id="next">Дальше</button></div>`
+        : `<div>Неверно</div><small>Правильный ответ: ${esc(correct)}</small><div class="row"><button type="button" class="ghost" id="retry">Повторить</button><button type="button" class="primary" id="next">Дальше</button></div>`;
+
+      const next = $('#next');
+      if (next) next.onclick = () => cb(isOk);
+      const retry = $('#retry');
+      if (retry) retry.onclick = () => ask(qText, correct, pool, key, cb);
+    };
+  });
 }
 
-function makeQs(){
-  const L=[], ans=W.flatMap(y=>(y.qa||[]).map(z=>z.a));
-  W.forEach(w=>{
-    L.push({t:`Кто автор «${w.title}»?`,c:w.author,p:W.map(x=>x.author),k:'a:'+w.title});
-    (w.qa||[]).forEach(x=>L.push({t:`«${w.title}». ${x.q}`,c:x.a,p:x.wrong.length>=3?x.wrong:[...x.wrong,...ans],k:'c:'+x.q}));
-    w.heroes.filter(h=>h.desc).forEach(h=>L.push({t:`Кто этот герой? ${h.desc}`,c:h.name,p:W.flatMap(y=>y.heroes.map(z=>z.name)),k:'h:'+h.name}));
-  });
-  return L;
+function cards() {
+  const books = allBooks();
+  const known = new Set(store.get('known', []));
+  let i = 0;
+  let open = false;
+
+  const draw = () => {
+    const b = books[i];
+    const isK = known.has(b.title);
+    h.innerHTML = `
+      <div class="prog">Карточка ${i + 1} из ${books.length}${isK ? ' · изучено' : ''}</div>
+      <div class="card center">
+        <div class="chips">
+          ${b.era ? `<span class="chip">${esc(b.era)}</span>` : ''}
+          ${b.genre ? `<span class="chip">${esc(b.genre)}</span>` : ''}
+        </div>
+        <div class="t">${esc(b.title)}</div>
+        ${open ? `
+          <div class="au">${esc(b.author)}</div>
+          <div class="yr">${esc(b.year || '')}</div>
+          <div class="th">${esc(b.theme || '')}</div>
+        ` : `<div class="hint">Нажмите «Показать ответ», чтобы открыть автора, год и тему</div>`}
+      </div>
+      <div class="row">
+        <button type="button" class="ghost" id="flip">${open ? 'Скрыть' : 'Показать ответ'}</button>
+        <button type="button" class="ghost" id="know">${isK ? 'Убрать из изученного' : 'Знаю'}</button>
+        <button type="button" class="primary" id="next">Следующая</button>
+      </div>
+    `;
+    $('#flip').onclick = () => { open = !open; draw(); };
+    $('#know').onclick = () => {
+      if (known.has(b.title)) known.delete(b.title);
+      else known.add(b.title);
+      store.set('known', [...known]);
+      draw();
+    };
+    $('#next').onclick = () => { i = (i + 1) % books.length; open = false; draw(); };
+  };
+  draw();
 }
-function exam(){
-  const qs=shuffle(makeQs()).slice(0,20); let i=0,pts=0;
-  const next=()=>{
-    if(i>=qs.length){
-      const pc=pts/qs.length*100, g=pc>=91?5:pc>=79?4:pc>=70?3:2;
-      out(`<div class='card'><div class='au'>Оценка: ${g}</div><div class='yr'>${pts} из ${qs.length}</div></div><div class='row'><button class='primary' id='e_r'>Пройти снова</button></div>`);
-      $('#e_r').onclick=exam; return;
-    }
-    const q=qs[i++];
-    ask(`Вопрос ${i} из ${qs.length}. ${q.t}`,q.c,q.p,q.k,ok=>{if(ok)pts++;next()});
+
+function quiz() {
+  const books = allBooks();
+  const authors = [...new Set(books.map(b => b.author))];
+  const next = () => {
+    const b = rnd(books);
+    ask(`Кто автор произведения «${b.title}»?`, b.author, authors, b.title, () => next());
   };
   next();
 }
-function own(){again=own;
-  const all=W.flatMap(w=>(w.qa||[]).map(x=>({...x,title:w.title})));
-  if(!all.length)return out('<p class="empty">Пока нет своих вопросов. Добавьте их к книге во вкладке «＋ Книга».</p>');
-  const x=pick(all,y=>"c:"+y.q);
-  const pool=x.wrong.length>=3?x.wrong:[...x.wrong,...all.map(y=>y.a)];
-  ask(`«${x.title}». ${x.q}`,x.a,pool,"c:"+x.q);
+
+function quotes() {
+  const items = [];
+  allBooks().forEach(b => (b.quotes || []).forEach(qText => items.push({ q: qText, title: b.title })));
+  const titles = allBooks().map(b => b.title);
+  if (!items.length) {
+    h.innerHTML = `<div class="card"><p class="q">Цитат пока нет</p></div>`;
+    return;
+  }
+  const next = () => {
+    const it = rnd(items);
+    ask(`Из какого произведения цитата: ${it.q}?`, it.title, titles, it.title, () => next());
+  };
+  next();
 }
-function weak(){
-  const m=store.get("miss",{}), items=[];
-  W.forEach(w=>{
-    items.push(["a:"+w.title,`Автор «${w.title}»`]);
-    w.quotes.forEach(t=>items.push(["q:"+t,`Цитата «${t}» → ${w.title}`]));
-    (w.qa||[]).forEach(x=>items.push(["c:"+x.q,`Вопрос: ${x.q} («${w.title}»)`]));
-    w.heroes.forEach(h=>items.push(["h:"+h.name,`Герой: ${h.name} («${w.title}»)`]));
+
+function heroes() {
+  const items = [];
+  allBooks().forEach(b => (b.heroes || []).forEach(hr => items.push({ ...hr, title: b.title })));
+  const titles = allBooks().map(b => b.title);
+  if (!items.length) {
+    h.innerHTML = `<div class="card"><p class="q">Героев пока нет</p></div>`;
+    return;
+  }
+  const next = () => {
+    const it = rnd(items);
+    ask(`В каком произведении действует герой: ${it.name} — ${it.desc}?`, it.title, titles, it.title, () => next());
+  };
+  next();
+}
+
+function exam() {
+  const pool = [];
+  allBooks().forEach(b => {
+    (b.qa || []).forEach(item => pool.push({ q: item.q, opts: item.a, key: b.title }));
   });
-  const bad=items.filter(i=>m[i[0]]).sort((a,b)=>m[b[0]]-m[a[0]]);
-  out(bad.length?`<p class="prog">Эти вопросы будут попадаться чаще, пока вы не ответите на них верно.</p>`+bad.map(i=>`<div class="mine"><span>${e(i[1])}</span><span class="chip">${m[i[0]]}</span></div>`).join("")+`<div class="row"><button class="ghost" id="w_r">Сбросить</button></div>`:'<p class="empty">Ошибок пока нет. Решайте тесты, и слабые места появятся здесь.</p>');
-  if(bad.length)$("#w_r").onclick=()=>{store.set("miss",{});weak()};
-}
-const parseLines=t=>t.split("\n").map(l=>l.trim()).filter(Boolean);
-const parseHeroes=t=>parseLines(t).map(l=>{const m=l.split(/\s[—–-]\s/);return {name:m[0].trim(),desc:m.slice(1).join(" — ").trim()}});
-
-let draft=[];
-function add(msg=""){
-  const mine=getCustom();
-  out(`<h3 class="sec" style="margin-top:.5rem">Добавить книгу</h3>${msg}<p id="msg"></p>
-  <div class="form">
-  <input id="f_title" placeholder="Название *"><input id="f_author" placeholder="Автор *">
-  <input id="f_year" type="number" placeholder="Год"><input id="f_era" placeholder="Эпоха / направление">
-  <input id="f_genre" placeholder="Жанр"><input id="f_theme" placeholder="Тема и идея">
-  <textarea id="f_heroes" rows="4" placeholder="Герои, по одному в строке: Имя — описание"></textarea>
-  <textarea id="f_quotes" rows="3" placeholder="Цитаты, по одной в строке"></textarea>
-  <h3 class="sec">Вопросы</h3>
-  <select id="f_t"><option value="-1">К новой книге (поля выше)</option>${mine.map((w,i)=>`<option value="${i}">К книге «${e(w.title)}»</option>`).join("")}</select>
-  <input id="f_q" placeholder="Вопрос"><input id="f_a" placeholder="Верный ответ">
-  <input id="f_w1" placeholder="Неверный вариант 1"><input id="f_w2" placeholder="Неверный вариант 2"><input id="f_w3" placeholder="Неверный вариант 3">
-  <button class="ghost" id="f_addq">Добавить вопрос</button>
-  <p id="qmsg" class="note">Если неверных вариантов меньше трёх, остальные подставятся из других вопросов.</p>
-  <div id="qlist"></div>
-  </div>
-  <div class="row"><button class="primary" id="f_save">Сохранить</button></div>
-  <h3 class="sec">Мои книги (${mine.length})</h3>`+
-  mine.map((w,i)=>`<div class="mine"><span>${e(w.title)} — ${e(w.author)}${(w.qa||[]).length?` · вопросов: ${w.qa.length}`:""}</span><button data-del="${i}" aria-label="Удалить">✕</button></div>`).join("")+
-  `<h3 class="sec">Резервная копия</h3>
-  <p class="note">Книги хранятся только в этом браузере. Скопируйте текст ниже в заметки; чтобы восстановить, вставьте его сюда и нажмите «Загрузить».</p>
-  <textarea id="f_bak" rows="4">${e(JSON.stringify(mine))}</textarea><div class="row"><button class="ghost" id="f_load">Загрузить</button></div>`);
-  const say=t=>$("#msg").textContent=t, v=id=>$("#"+id).value.trim();
-  const qsay=t=>$("#qmsg").textContent=t, target=()=>+$("#f_t").value;
-  const qs=()=>target()<0?draft:(mine[target()].qa=mine[target()].qa||[]);
-  const paintQ=()=>{
-    $("#qlist").innerHTML=qs().map((x,i)=>`<div class="mine"><span>${e(x.q)} → ${e(x.a)}</span><button data-dq="${i}" aria-label="Удалить вопрос">✕</button></div>`).join("");
-    document.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{qs().splice(+b.dataset.dq,1);if(target()>=0){store.set("custom",mine);reload()}paintQ()});
-  };
-  $("#f_t").onchange=paintQ; paintQ();
-  $("#f_addq").onclick=()=>{
-    const q=v("f_q"), a=v("f_a"), wrong=["f_w1","f_w2","f_w3"].map(v).filter(Boolean);
-    if(!q||!a)return qsay("❌ Нужны вопрос и верный ответ");
-    qs().push({q,a,wrong});
-    if(target()>=0){store.set("custom",mine);reload()}
-    ["f_q","f_a","f_w1","f_w2","f_w3"].forEach(id=>$("#"+id).value="");
-    paintQ(); qsay(target()<0?"✅ Вопрос добавлен. Он сохранится вместе с книгой.":"✅ Вопрос сохранён"); $("#f_q").focus();
-  };
-
-  $("#f_save").onclick=()=>{
-    const title=v("f_title"), author=v("f_author");
-    if(!title||!author)return say("❌ Нужны название и автор");
-    if(W.some(w=>w.title.toLowerCase()===title.toLowerCase()))return say("❌ Такая книга уже есть");
-    mine.push({title,author,year:parseInt(v("f_year"))||0,era:v("f_era"),genre:v("f_genre"),theme:v("f_theme"),
-               heroes:parseHeroes(v("f_heroes")),quotes:parseLines(v("f_quotes")),qa:draft.splice(0)});
-    store.set("custom",mine);reload();add('<p class="fb ok">✅ Добавлено</p>');
-  };
-  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
-    mine.splice(+b.dataset.del,1);store.set("custom",mine);reload();add();
+  storeCustom().qa.forEach(item => {
+    pool.push({ q: item.q, opts: item.a, key: item.book || item.q });
   });
-  $("#f_load").onclick=()=>{
-    try{
-      const d=JSON.parse($("#f_bak").value); if(!Array.isArray(d))throw 0;
-      store.set("custom",d.filter(w=>w&&w.title&&w.author).map(w=>({era:"",genre:"",theme:"",year:0,...w,heroes:w.heroes||[],quotes:w.quotes||[],qa:w.qa||[]})));
-      reload();add('<p class="fb ok">✅ Загружено</p>');
-    }catch{say("❌ Неверный формат копии")}
+  if (!pool.length) {
+    h.innerHTML = `<div class="card"><p class="q">Вопросов для экзамена пока нет</p></div>`;
+    return;
+  }
+  const qs = shuffle(pool).slice(0, Math.min(10, pool.length));
+  let idx = 0;
+  let right = 0;
+
+  const step = () => {
+    if (idx >= qs.length) {
+      h.innerHTML = `
+        <div class="card center">
+          <div class="t">Экзамен завершён</div>
+          <p class="q">Правильных ответов: ${right} из ${qs.length}</p>
+          <button type="button" class="primary" id="again">Пройти снова</button>
+        </div>
+      `;
+      $('#again').onclick = exam;
+      return;
+    }
+    const cur = qs[idx];
+    ask(`(${idx + 1}/${qs.length}) ${cur.q}`, cur.opts[0], cur.opts, cur.key, ok => {
+      if (ok) right += 1;
+      idx += 1;
+      step();
+    });
+  };
+  step();
+}
+
+function createRng(seed) {
+  let state = (Number(seed) || 1) >>> 0;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
   };
 }
 
-const MODES={cards,quiz,quotes,heroes,exam,own,weak,summary,timeline,add};
-function go(m){
-  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.m===m));
-  MODES[m]();
+function seededShuffle(arr, rng) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
-document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.m));
-paintScore();
-go("cards");
-</script>
-</body>
-</html>
+
+const MATCH_SETS = [
+  {
+    title: 'Соотнесите героя и произведение',
+    pairs: [
+      ['Соня Мармеладова', '«Преступление и наказание»'],
+      ['Фирс', '«Вишнёвый сад»'],
+      ['Дмитрий Старцев', '«Ионыч»'],
+      ['Матрёна Тимофеевна Корчагина', '«Кому на Руси жить хорошо»']
+    ]
+  },
+  {
+    title: 'Соотнесите героя романа «Война и мир» и эпизод его жизни',
+    pairs: [
+      ['Андрей Болконский', 'Крах идеалов под небом Аустерлица'],
+      ['Пьер Безухов', 'Вступление в масонское братство'],
+      ['Наташа Ростова', 'Влюблённость и попытка побега из дома'],
+      ['Фёдор Долохов', 'Дуэль с Пьером Безуховым']
+    ]
+  }
+];
+
+const STATEMENTS_BANK = [
+  { text: 'В пьесе «Вишнёвый сад» отсутствует яркий внешний конфликт, что характерно для новой драматургии Чехова.', valid: true },
+  { text: 'Штольц считается антиподом И. Обломова.', valid: true },
+  { text: '«Студент» — это рассказ А. П. Чехова.', valid: true },
+  { text: 'Жанр произведения «Очарованный странник» — роман-эпопея.', valid: false },
+  { text: 'Раскольников не нашёл в себе силы признаться в совершённом преступлении.', valid: false },
+  { text: 'Тема служения Отечеству — главная тема стихотворений Фета.', valid: false }
+];
+
+const ESSAY_BANK = [
+  {
+    q: 'Каковы причины, побудившие Раскольникова на убийство старухи-процентщицы?',
+    hint: 'Упомяните проверку теории «права имеющего», желание испытать себя и тяжёлое положение семьи.'
+  },
+  {
+    q: 'Укажите признаки эпопеи в романе «Война и мир».',
+    hint: 'Отметьте масштаб исторических событий (1812 год), «мысль народную», охват разных сословий и сочетание исторических и вымышленных лиц.'
+  }
+];
+
+function gradeFromScore(pts) {
+  if (pts >= 30) return '5';
+  if (pts >= 26) return '4';
+  if (pts >= 23) return '3';
+  return '2';
+}
+
+function variants() {
+  const flatQa = [];
+  allBooks().forEach(b => {
+    (b.qa || []).forEach(item => {
+      if (Array.isArray(item.a) && item.a.length >= 2) {
+        flatQa.push({ q: item.q, opts: item.a });
+      }
+    });
+  });
+
+  let curSeed = 1;
+  let variantData = null;
+
+  const generate = seed => {
+    curSeed = Math.max(1, Number(seed) || 1);
+    const rng = createRng(curSeed);
+    const partA = seededShuffle(flatQa, rng).slice(0, Math.min(12, flatQa.length)).map((item, idx) => {
+      const choices = seededShuffle(
+        item.opts.map((text, i) => ({ text, ok: i === 0 })),
+        rng
+      );
+      return { num: idx + 1, q: item.q, choices };
+    });
+    const matchSet = MATCH
