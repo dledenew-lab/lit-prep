@@ -86,13 +86,51 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .mine{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.6rem .9rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:.4rem}
 .mine button{border:none;background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:.35rem .6rem;cursor:pointer}
 .empty{text-align:center;color:var(--muted);padding:2.5rem 1rem}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem}
+.doc h2{font-family:var(--serif);font-size:1.15rem;text-align:center;margin:.2rem 0 .6rem}
+.doc h3{font-family:var(--serif);font-size:1.05rem;margin:1.3rem 0 .3rem}
+.vq{margin:.8rem 0}.vo{padding-left:1rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.3rem 0 0 1rem}
+details{margin-top:1.2rem}summary{cursor:pointer;color:var(--accent);font-weight:600}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1.5rem;box-shadow:0 8px 24px -14px rgba(30,40,90,.35)}
+.hero h2{font-family:var(--serif);font-size:1.4rem;margin:0 0 .5rem}
+.lbl{display:block;font-size:.85rem;color:var(--muted);margin:1rem 0 .3rem}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.mt{display:grid;gap:.5rem;margin:1rem 0}
+.mt label{display:flex;justify-content:space-between;align-items:center;gap:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem}
+.mt select{width:4.5rem;padding:.4rem}
+.legend{background:var(--accent-soft);border-radius:12px;padding:.7rem .9rem;margin:.6rem 0;display:grid;gap:.25rem}
+.ck{display:flex;gap:.7rem;align-items:flex-start;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:.7rem .9rem;margin:.5rem 0}
+input[type=checkbox]{width:auto;margin-top:.3rem;accent-color:var(--accent)}
+.res{text-align:center;margin:.5rem 0 1rem}
+.grade{font-family:var(--serif);font-size:4.5rem;font-weight:600;line-height:1}
+.g5{color:var(--ok)}.g4{color:var(--accent)}.g3{color:var(--muted)}.g2{color:var(--bad)}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.parts div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.8rem;text-align:center}
+.parts b{display:block;font-family:var(--serif);font-size:1.25rem}
+.parts span{color:var(--muted);font-size:.8rem}
+.rv{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:10px;padding:.6rem .8rem;margin:.5rem 0}
+.rv small{display:block;color:var(--muted)}
+.sorts{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}
+.sc{padding:.35rem .8rem;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:.85rem;cursor:pointer}
+.sc.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+details.book{margin-top:0;margin-bottom:.7rem}
+.book summary{list-style:none;cursor:pointer;color:var(--ink);font-weight:400}
+.book summary::-webkit-details-marker{display:none}
+.book summary::before{content:'▸ ';color:var(--accent)}
+.book[open] summary::before{content:'▾ '}
+.book summary b{font-family:var(--serif);font-size:1.05rem}
+.book summary small{display:block;color:var(--muted)}
+.book h4{font-family:var(--serif);margin:.9rem 0 .2rem;font-size:.95rem}
+@media print{.noprint{display:none!important}body{background:#fff;color:#000}body::before{display:none}.doc{border:none;padding:0;background:#fff;color:#000}:root{padding:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Литература</h1><span id="score"></span></header>
-<nav id="nav">
+<header class="noprint"><h1>Литература</h1><span id="score"></span></header>
+<nav id="nav" class="noprint">
  <button data-m="cards">Карточки</button><button data-m="quiz">Авторы</button>
  <button data-m="quotes">Цитаты</button><button data-m="heroes">Герои</button>
  <button data-m="exam">Зачёт</button><button data-m="own">Свои вопросы</button><button data-m="weak">Слабые места</button><button data-m="summary">Сводка</button><button data-m="timeline">Таймлайн</button>
@@ -183,9 +221,28 @@ function heroes(){again=heroes;const all=W.flatMap(w=>w.heroes.map(h=>({...h,tit
   if(!h.length)return out('<p class="empty">Нет героев с описанием.</p>');const x=pick(h,y=>"h:"+y.name);
   if(Math.random()<.4)return ask(`В каком произведении действует герой «${x.name}»?`,x.title,W.map(w=>w.title),'hw:'+x.name);
   ask(`Кто этот герой? ${x.desc}`,x.name,all.map(y=>y.name),'h:'+x.name)}
+let sumQ='', sumSort='year';
 function summary(){
-  out(W.map(w=>`<section class="book"><h3>${e(w.title)}</h3><small>${e(w.author)}, ${w.year||"—"}</small><ul>`+
-    (w.heroes.length?w.heroes.map(h=>`<li><b>${e(h.name)}</b>${h.desc?" — "+e(h.desc):""}</li>`).join(""):"<li>героев нет</li>")+"</ul></section>").join(""));
+  const card=w=>`<details class='book'><summary><b>${e(w.title)}</b><small>${e(w.author)}, ${w.year||'—'}${w.genre?' · '+e(w.genre):''}</small></summary>
+    ${w.era?`<span class='chip'>${e(w.era)}</span>`:''}
+    ${w.theme?`<p><i>${e(w.theme)}</i></p>`:''}
+    <h4>Герои</h4>${w.heroes.length?`<ul>${w.heroes.map(h=>`<li><b>${e(h.name)}</b>${h.desc?' — '+e(h.desc):''}</li>`).join('')}</ul>`:`<p class='note'>Героев нет</p>`}
+    ${w.quotes.length?`<h4>Цитаты</h4><ul>${w.quotes.map(t=>`<li>«${e(t)}»</li>`).join('')}</ul>`:''}
+    ${(w.qa||[]).length?`<h4>Вопросы и ответы</h4><ul>${w.qa.map(x=>`<li>${e(x.q)} <b>${e(x.a)}</b></li>`).join('')}</ul>`:''}
+  </details>`;
+  const by={year:(a,b)=>(a.year||9999)-(b.year||9999),author:(a,b)=>a.author.localeCompare(b.author,'ru'),title:(a,b)=>a.title.localeCompare(b.title,'ru')};
+  out(`<input id='s_q' placeholder='Поиск: книга, автор, герой…' value='${e(sumQ)}'>
+  <div class='sorts'>${[['year','По году'],['author','По автору'],['title','По названию']].map(([k,t])=>`<button class='sc${sumSort===k?' on':''}' data-s='${k}'>${t}</button>`).join('')}</div>
+  <p class='prog' id='s_n'></p><div id='s_list'></div>`);
+  const paint=()=>{
+    const q=sumQ.trim().toLowerCase();
+    const L=W.filter(w=>!q||[w.title,w.author,w.era,w.genre,w.theme,...w.heroes.map(h=>h.name)].join(' ').toLowerCase().includes(q)).sort(by[sumSort]);
+    $('#s_n').textContent=`Найдено: ${L.length} из ${W.length}`;
+    $('#s_list').innerHTML=L.map(card).join('')||`<p class='empty'>Ничего не найдено.</p>`;
+  };
+  $('#s_q').oninput=ev=>{sumQ=ev.target.value;paint()};
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sumSort=b.dataset.s;summary()});
+  paint();
 }
 const INT=[0,6e5,864e5,2592e5,6048e5,18144e5];
 function cards(force){
@@ -224,18 +281,109 @@ function makeQs(){
   });
   return L;
 }
+const LET=['А','Б','В','Г','Д'], short=d=>d.split(';')[0];
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gen(n){
+  store.set('vn',n);
+  const R=rng(n*7919+13), sh=a=>a.map(x=>[R(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]), pickN=(a,k)=>sh(a).slice(0,k);
+  const A=pickN(makeQs(),20).map(q=>{const o=sh([q.c,...pickN([...new Set(q.p)].filter(x=>x!==q.c),3)]);return {t:q.t,o,c:o.indexOf(q.c)+1,k:q.k}});
+  const bk=pickN(W.filter(w=>w.heroes.length),5), hs=bk.map(w=>sh(w.heroes)[0].name);
+  const works=sh([...new Set([...bk.map(w=>w.title),...pickN(W.filter(w=>!bk.includes(w)),2).map(w=>w.title)])]);
+  const b1n=bk.map(w=>works.indexOf(w.title)+1);
+  const cand=W.filter(w=>w.heroes.filter(h=>h.desc).length>=4), bb=cand.length?sh(cand)[0]:null;
+  const hs2=bb?pickN(bb.heroes.filter(h=>h.desc),5):[], ds=sh(hs2), b2n=hs2.map(h=>ds.indexOf(h)+1);
+  const st=pickN(W,5).map(w=>{
+    const tr=R()<.5;
+    if(w.heroes.length&&R()<.5){const h=sh(w.heroes)[0].name, t2=tr?w.title:(sh(W.filter(x=>x!==w))[0]||w).title;return {s:`Герой «${h}» действует в произведении «${t2}».`,t:tr}}
+    const a=tr?w.author:(sh(W.filter(x=>x.author!==w.author))[0]||w).author;
+    return {s:`Автор произведения «${w.title}» — ${a}.`,t:tr};
+  });
+  const cw=sh(W.filter(w=>w.theme))[0]||W[0], ch=cw.heroes.length&&R()<.5?sh(cw.heroes)[0]:null;
+  const C=ch?`Дайте развёрнутый ответ на вопрос: охарактеризуйте образ героя «${ch.name}» (произведение «${cw.title}»).`:`Дайте развёрнутый ответ на вопрос: в чём основная идея и проблематика произведения «${cw.title}»?`;
+  const mx=A.length+(bb?9:6)+4, fmt=a=>a.map((x,i)=>LET[i]+'–'+x).join(', ');
+  return {n,A,bk,hs,works,b1n,bb,hs2,ds,b2n,st,C,mx,fmt};
+}
 function exam(){
-  const qs=shuffle(makeQs()).slice(0,20); let i=0,pts=0;
-  const next=()=>{
-    if(i>=qs.length){
-      const pc=pts/qs.length*100, g=pc>=91?5:pc>=79?4:pc>=70?3:2;
-      out(`<div class='card'><div class='au'>Оценка: ${g}</div><div class='yr'>${pts} из ${qs.length}</div></div><div class='row'><button class='primary' id='e_r'>Пройти снова</button></div>`);
-      $('#e_r').onclick=exam; return;
-    }
-    const q=qs[i++];
-    ask(`Вопрос ${i} из ${qs.length}. ${q.t}`,q.c,q.p,q.k,ok=>{if(ok)pts++;next()});
+  const n=store.get('vn',1);
+  out(`<div class='hero'><h2>Дифференцированный зачёт</h2>
+  <p class='note'>Двадцать вопросов части A, три задания части B и развёрнутый ответ части C, как на бумажном варианте. Номер определяет набор заданий: один номер всегда даёт один и тот же вариант.</p>
+  <label class='lbl' for='x_n'>Номер варианта</label>
+  <div class='row' style='margin-top:0'><input id='x_n' type='number' min='1' value='${n}' style='width:6rem'><button class='ghost' id='x_rnd'>Случайный</button></div>
+  <div class='row'><button class='primary' id='x_go'>Пройти на экране</button><button class='ghost' id='x_pr'>Печатная форма</button></div></div>`);
+  const num=()=>Math.max(1,parseInt($('#x_n').value)||1);
+  $('#x_rnd').onclick=()=>{$('#x_n').value=Math.floor(Math.random()*9000)+1};
+  $('#x_go').onclick=()=>take(gen(num()));
+  $('#x_pr').onclick=()=>paper(gen(num()));
+}
+function take(V){
+  const ans={A:[],b1:[],b2:[],b3:[],c:0}; let i=0;
+  const bar=l=>`<div class='bar'><i style='width:${Math.round(i/steps.length*100)}%'></i></div><p class='prog' style='margin-top:.5rem'>${l}</p>`;
+  const next=()=>{i++;run()};
+  const matchStep=(label,title,left,right,sel)=>{
+    out(bar(label)+`<p class='q'>${e(title)}</p><div class='legend'>${right.map((r,j)=>`<div><b>${j+1}.</b> ${e(r)}</div>`).join('')}</div>
+    <div class='mt'>${left.map((l,k)=>`<label><span>${LET[k]}) ${e(l)}</span><select data-i='${k}'><option value=''>—</option>${right.map((r,j)=>`<option value='${j+1}'>${j+1}</option>`).join('')}</select></label>`).join('')}</div>
+    <div class='row'><button class='primary' id='m_ok'>Дальше</button></div>`);
+    $('#m_ok').onclick=()=>{document.querySelectorAll('select[data-i]').forEach(s=>sel[+s.dataset.i]=+s.value||0);next()};
   };
-  next();
+  const steps=[
+    ...V.A.map((q,k)=>()=>{
+      out(bar(`Часть A · вопрос ${k+1} из ${V.A.length}`)+`<p class='q'>${e(q.t)}</p><div class='opts'>`+q.o.map((x,j)=>`<button class='o' data-j='${j+1}'>${j+1}. ${e(x)}</button>`).join('')+`</div><div class='row'><button class='ghost' id='a_skip'>Пропустить</button></div>`);
+      document.querySelectorAll('.o').forEach(b=>b.onclick=()=>{ans.A[k]=+b.dataset.j;next()});
+      $('#a_skip').onclick=next;
+    }),
+    ()=>matchStep('Часть B · задание 1','Соотнесите героя и произведение',V.hs,V.works,ans.b1),
+    ...(V.bb?[()=>matchStep('Часть B · задание 2',`Соотнесите героя произведения «${V.bb.title}» и его описание`,V.hs2.map(h=>h.name),V.ds.map(h=>short(h.desc)),ans.b2)]:[]),
+    ()=>{
+      out(bar(`Часть B · задание ${V.bb?3:2}`)+`<p class='q'>Выберите правильные утверждения</p>`+V.st.map((x,k)=>`<label class='ck'><input type='checkbox' data-k='${k}'><span>${LET[k]}) ${e(x.s)}</span></label>`).join('')+`<div class='row'><button class='primary' id='m_ok'>Дальше</button></div>`);
+      $('#m_ok').onclick=()=>{document.querySelectorAll('input[data-k]').forEach(c=>ans.b3[+c.dataset.k]=c.checked);next()};
+    },
+    ()=>{
+      out(bar('Часть C')+`<p class='q'>${e(V.C)}</p><textarea rows='6' placeholder='Ваш ответ (по желанию, для себя)'></textarea>
+      <details><summary>Критерии оценки</summary><p class='note'>4 — прочные знания, логичный ответ без речевых ошибок. 3 — хорошее знание, не более одной неточности и двух речевых ошибок. 2 — две-три неточности, не более трёх речевых ошибок. 1 — ответ неполный, больше трёх неточностей. 0 — ответа нет.</p></details>
+      <p class='prog'>Оцените свой ответ по критериям:</p><div class='row' style='margin-top:.3rem'>${[0,1,2,3,4].map(p=>`<button class='ghost' data-p='${p}'>${p}</button>`).join('')}</div>`);
+      document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ans.c=+b.dataset.p;next()});
+    }
+  ];
+  const run=()=>i<steps.length?steps[i]():finish();
+  const finish=()=>{
+    const sc=(g,t)=>{const r=t?g/t:0;return r===1?3:r>=.8?2:r>=.6?1:0};
+    const aOk=V.A.map((q,k)=>ans.A[k]===q.c), aP=aOk.filter(Boolean).length;
+    const c1=V.b1n.filter((c,k)=>ans.b1[k]===c).length, c2=V.b2n.filter((c,k)=>ans.b2[k]===c).length, c3=V.st.filter((x,k)=>!!ans.b3[k]===x.t).length;
+    const bP=sc(c1,V.b1n.length)+(V.bb?sc(c2,V.b2n.length):0)+sc(c3,V.st.length), bMax=V.bb?9:6;
+    const pts=aP+bP+ans.c, pc=pts/V.mx*100, g=pc>=91?5:pc>=79?4:pc>=70?3:2;
+    const m=store.get('miss',{});
+    V.A.forEach((q,k)=>{if(!q.k)return;m[q.k]=aOk[k]?Math.max(0,(m[q.k]||0)-1):Math.min(5,(m[q.k]||0)+2);if(!m[q.k])delete m[q.k]});
+    store.set('miss',m);
+    const bad=V.A.map((q,k)=>aOk[k]?'':`<div class='rv'>${e(q.t)}<small>Ваш ответ: ${ans.A[k]?e(q.o[ans.A[k]-1]):'нет ответа'}. Верно: ${e(q.o[q.c-1])}</small></div>`).join('')
+      +(c1<V.b1n.length?`<div class='rv'>Часть B, задание 1<small>Верно: ${e(V.fmt(V.b1n))}</small></div>`:'')
+      +(V.bb&&c2<V.b2n.length?`<div class='rv'>Часть B, задание 2<small>Верно: ${e(V.fmt(V.b2n))}</small></div>`:'')
+      +(c3<V.st.length?`<div class='rv'>Часть B, утверждения<small>Верные: ${e(V.st.map((x,k)=>x.t?LET[k]:'').join('')||'нет')}</small></div>`:'');
+    out(`<div class='res'><div class='grade g${g}'>${g}</div><p><b>${pts} из ${V.mx}</b> · вариант ${V.n}</p></div>
+    <div class='parts'><div><b>${aP}/${V.A.length}</b><span>Часть A</span></div><div><b>${bP}/${bMax}</b><span>Часть B</span></div><div><b>${ans.c}/4</b><span>Часть C</span></div></div>
+    ${bad?`<h3 class='sec'>Разбор ошибок</h3>${bad}`:''}
+    <div class='row'><button class='primary' id='r_new'>Другой вариант</button><button class='ghost' id='r_pr'>Печатная форма</button></div>`);
+    $('#r_new').onclick=exam; $('#r_pr').onclick=()=>paper(V);
+  };
+  run();
+}
+function paper(V){
+  const {A,bk,hs,works,bb,hs2,ds,st,C,mx}=V, opts=q=>q.o.map((x,j)=>`<div class='vo'>${j+1}) ${e(x)}</div>`).join('');
+  out(`<div class='row noprint' style='margin-top:0'><button class='ghost' id='p_b'>← Варианты</button><button class='ghost' id='p_pr'>Печать</button><button class='primary' id='p_go'>Пройти на экране</button></div>
+  <div class='doc'><h2>Дифференцированный зачёт по литературе<br>Вариант ${V.n}</h2>
+  <p class='note'>Максимум баллов: ${mx}. Оценка «5» — от 91%, «4» — от 79%, «3» — от 70%.</p>
+  <h3>Часть A</h3><p class='note'>Выберите один правильный ответ. Каждый ответ — 1 балл.</p>
+  ${A.map((q,i)=>`<div class='vq'><b>${i+1}.</b> ${e(q.t)}${opts(q)}</div>`).join('')}
+  <h3>Часть B</h3><p class='note'>Каждое задание — от 0 до 3 баллов.</p>
+  <div class='vq'><b>1.</b> Соотнесите героя и произведение<div class='two'><div>${hs.map((h,i)=>`${LET[i]}) ${e(h)}`).join('<br>')}</div><div>${works.map((t,i)=>`${i+1}. ${e(t)}`).join('<br>')}</div></div></div>
+  ${bb?`<div class='vq'><b>2.</b> Соотнесите героя произведения «${e(bb.title)}» и его описание<div class='two'><div>${hs2.map((h,i)=>`${LET[i]}) ${e(h.name)}`).join('<br>')}</div><div>${ds.map((h,i)=>`${i+1}. ${e(short(h.desc))}`).join('<br>')}</div></div></div>`:''}
+  <div class='vq'><b>${bb?3:2}.</b> Выберите правильные утверждения${st.map((x,i)=>`<div class='vo'>${LET[i]}) ${e(x.s)}</div>`).join('')}</div>
+  <h3>Часть C</h3><p class='note'>Ответ должен быть развёрнутым, содержать элементы рассуждения и соответствовать нормам литературного языка. Максимум — 4 балла.</p>
+  <div class='vq'>${e(C)}</div></div>
+  <details class='noprint'><summary>Ключ</summary>
+  <p>Часть A: ${A.map((q,i)=>`${i+1}–${q.c}`).join(', ')}</p>
+  <p>B1: ${V.fmt(V.b1n)}</p>${bb?`<p>B2: ${V.fmt(V.b2n)}</p>`:''}
+  <p>Верные утверждения: ${st.map((x,i)=>x.t?LET[i]:'').join('')||'нет'}</p></details>`);
+  $('#p_b').onclick=exam; $('#p_go').onclick=()=>take(V); $('#p_pr').onclick=()=>window.print();
 }
 function own(){again=own;
   const all=W.flatMap(w=>(w.qa||[]).map(x=>({...x,title:w.title})));
